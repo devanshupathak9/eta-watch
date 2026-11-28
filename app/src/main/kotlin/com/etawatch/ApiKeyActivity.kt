@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.etawatch.data.AppPreferences
+import com.etawatch.data.isInvalidApiKeyResponse
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -132,10 +133,10 @@ class ApiKeyActivity : AppCompatActivity() {
                 .build()
             val response = httpClient.newCall(request).execute()
             val body = response.body?.string() ?: return@withContext "NETWORK_ERROR"
-            when (response.code) {
-                200 -> "OK"
-                403 -> "PERMISSION_DENIED"
-                429 -> "QUOTA_EXCEEDED"
+            when {
+                response.code == 200 -> "OK"
+                isInvalidApiKeyResponse(response.code, body) -> "PERMISSION_DENIED"
+                response.code == 429 -> "QUOTA_EXCEEDED"
                 else -> {
                     // Try to extract error status from body
                     try {

@@ -21,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.etawatch.data.AppPreferences
+import com.etawatch.data.isInvalidApiKeyResponse
 import com.etawatch.data.LocationRepository
 import com.etawatch.data.PlacesRepository
 import com.etawatch.service.EtaForegroundService
@@ -333,10 +334,11 @@ class SetupActivity : AppCompatActivity() {
                 .post(jsonBody.toRequestBody("application/json".toMediaType()))
                 .build()
             val response = httpClient.newCall(request).execute()
-            when (response.code) {
-                200 -> "OK"
-                403 -> "PERMISSION_DENIED"
-                429 -> "QUOTA_EXCEEDED"
+            val body = response.body?.string()
+            when {
+                response.code == 200 -> "OK"
+                isInvalidApiKeyResponse(response.code, body) -> "PERMISSION_DENIED"
+                response.code == 429 -> "QUOTA_EXCEEDED"
                 else -> "NETWORK_ERROR"
             }
         } catch (e: Exception) {

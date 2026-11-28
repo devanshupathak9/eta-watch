@@ -11,6 +11,27 @@ import java.util.concurrent.TimeUnit
 
 class InvalidApiKeyException : Exception("API key is invalid or not authorized")
 
+private val INVALID_KEY_REASONS = setOf("API_KEY_INVALID", "API_KEY_EXPIRED", "API_KEY_SERVICE_BLOCKED")
+
+/**
+ * True when a Google API response means the key itself is bad. A restricted key
+ * comes back as 403, but a deleted, mistyped or expired key comes back as 400 with
+ * `error.details[].reason` set, so the body has to be checked too. Mirrors
+ * `errorFrom()` in web/js/google.js.
+ */
+fun isInvalidApiKeyResponse(code: Int, body: String?): Boolean {
+    if (code == 401 || code == 403) return true
+    if (code != 400 || body == null) return false
+    return try {
+        val details = JsonParser.parseString(body).asJsonObject
+            .getAsJsonObject("error")?.getAsJsonArray("details") ?: return false
+        details.any { detail ->
+            detail.isJsonObject && detail.asJsonObject.get("reason")?.asString in INVALID_KEY_REASONS
+        }
+    } catch (e: Exception) {
+        false
+    }
+}
 
 class DirectionsRepository {
 
@@ -80,10 +101,10 @@ class DirectionsRepository {
 
         val response = client.newCall(request).execute()
 
-        if (response.code == 403) throw InvalidApiKeyException()
-        if (!response.isSuccessful) return null
+        val body = response.body?.string()
+        if (isInvalidApiKeyResponse(response.code, body)) throw InvalidApiKeyException()
+        if (!response.isSuccessful || body == null) return null
 
-        val body = response.body?.string() ?: return null
         val json = JsonParser.parseString(body).asJsonObject
 
         val routes = json.getAsJsonArray("routes") ?: return null
