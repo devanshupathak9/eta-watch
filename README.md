@@ -1,96 +1,99 @@
-# ETA Alert — Android App
+# ETA Watch
 
-ETA Alert is an Android application that monitors real-time traffic and notifies you at the exact moment it's time to leave for your destination. Instead of repeatedly checking Google Maps, you set a destination, an ETA threshold, and a tracking window — the app does the rest in the background and fires a single push notification when the drive time drops below your target.
+**Know exactly when to leave.** Choose a destination and the drive time you're waiting for. ETA Watch checks live traffic every 3 minutes and alerts you **once**, the moment the drive drops to your target.
 
-> **There's also a web version** in [`web/`](web/). It's a static site with no backend and no dependencies, and it sends your API key only to Google, which the browser enforces through a Content-Security-Policy. See [`web/README.md`](web/README.md) for how to verify that, run it locally, or deploy it to Vercel. It needs **Places API (New)** instead of the classic Places API.
+![ETA Watch](docs/store-assets/play_feature_1024x500.png)
 
----
+Stop refreshing Google Maps to see whether the traffic has cleared. Leave work when the commute is 25 minutes instead of 45, or head to the airport once the highway opens up.
 
-## How It Works
-
-1. Enter your destination, an ETA threshold (e.g. "alert me when under 18 min"), and how long to keep tracking (15 / 30 / 60 / 90 / 120 minutes).
-2. The app starts a foreground service that holds a wake lock and checks traffic **every 3 minutes**.
-3. Each check gets your current location, asks Google for the live traffic-aware drive time, and compares it to your threshold.
-4. The moment `ETA ≤ threshold`, an alarm-style notification fires and tracking stops. You get one alert, not a stream of them.
-5. If the tracking window runs out first, the service stops silently.
-6. A WorkManager heartbeat restarts the service if an aggressive OEM battery manager kills it.
+| | **Android app** | **Web app** |
+|---|---|---|
+| Where | Google Play ([store listing notes](docs/PLAY_STORE.md)) | Any modern browser, hosted on Vercel ([`web/`](web/)) |
+| Runs in the background | Yes: a foreground service, revived by WorkManager | Only while the tab is open |
+| Alert | Alarm-style notification, vibration, full-screen intent | Synthesised alarm sound, vibration, system notification, full-screen overlay |
+| Code | Kotlin, in [`app/`](app/) | Plain HTML, CSS and JS with no build step, in [`web/`](web/) |
 
 ---
 
-## Features
+## Why it's different
 
-- **Destination autocomplete** — suggestions biased to where you are now
-- **Live "From" location** — auto-detected and reverse-geocoded to a readable address
-- **One-shot alert** — alarm ringtone, vibration, and full-screen notification when it's time to go
-- **Time-bound tracking** — hard stop when the window expires; it will not run forever
-- **Status screen** — live ETA, green/red indicator, and whether the ETA is rising or falling since the last check
-- **Your own API key** — validated on entry, stored on-device; there is no backend and no account
+- **One alert, then it stops.** You get a single alert when it's time to go, not a stream of notifications.
+- **Time-boxed.** You pick how long to watch, from 15 minutes to 2 hours, and it shuts itself off when the time is up.
+- **Your key, your data.** There's no backend, no account, no analytics and no ads. You bring your own Google Maps API key, and every request goes straight from your device to Google.
+- **Open source, so you can check.** The web app's Content-Security-Policy only lets the browser talk to Google's hosts, and the page lists every request it has made. [How to verify it yourself →](web/README.md#your-api-key-what-happens-to-it-and-how-to-check)
+- **Smart extras:** whether the drive time is rising or falling, the traffic delay compared with free-flow time, and, on the web, a drive-time chart and an estimate of when you'll hit your target.
 
----
+## How it works
 
-## Requirements
-
-- Android 8.0 (API 26) or newer
-- A Google Maps API key (see below) — the app is unusable without one
-- Location and notification permissions
+1. Enter a destination, a target drive time (e.g. "alert me under 18 min"), and how long to watch.
+2. ETA Watch asks Google's Routes API for the live, traffic-aware drive time from where you are. It checks right away, then every **3 minutes**.
+3. When the drive time is at or below your target, it alerts you and stops.
+4. If the watch window ends first, it stops quietly.
 
 ---
 
-## Getting a Google Maps API Key
+## Getting a Google Maps API key
 
-The app makes every request directly from your phone using your own key, so you'll need one before anything works. It takes about ten minutes.
+Both apps need your own key. It takes about ten minutes, and personal use normally stays within Google's free monthly allowance.
 
-**1. Create a Google Cloud project**
+1. **Create a project** at [console.cloud.google.com](https://console.cloud.google.com/projectcreate). Name it anything, e.g. "ETA Watch".
+2. **Attach billing** under **Billing**. Google requires it even for free-tier use, and the APIs return errors until it's set up.
+3. **Enable the APIs** under **APIs & Services → Library**:
 
-Go to [console.cloud.google.com](https://console.cloud.google.com/), sign in, and click the project dropdown in the top bar → **New Project**. Name it anything (e.g. "ETA Alert") and click **Create**. Make sure the new project is selected in that dropdown before continuing.
+   | API | Android app | Web app |
+   |---|---|---|
+   | **Routes API**: live drive time | required | required |
+   | **Places API** (classic): destination search | required | — |
+   | **Places API (New)**: destination search | — | required |
+   | **Geocoding API**: shows your "From" address | required | optional |
 
-**2. Enable billing**
+   The web app needs **Places API (New)**, because the classic autocomplete endpoint doesn't allow browser requests. If you use both apps, enable both Places APIs.
 
-Google requires a billing account on the project even for free-tier usage. Go to **Billing** in the left menu and link a payment method. You will not be charged inside the free tier, but the APIs return errors until billing is attached.
+4. **Create the key** under **APIs & Services → Credentials → Create Credentials → API key**. It starts with `AIza`.
+5. **Restrict it.** Under **API restrictions**, allow only the APIs above.
+   - **Android:** leave *Application restrictions* set to **None**. An Android-app restriction needs a stable signing fingerprint, and requests from builds without one get rejected.
+   - **Web:** set *Application restrictions → Websites* to your site, e.g. `https://your-app.vercel.app/*`. A copied key then won't work anywhere else.
+   - Use a **separate key for each**, and add a budget alert under **Billing → Budgets & alerts**.
+6. **Paste it in.**
+   - **Android:** *Add / Update API Key*, then verify.
+   - **Web:** the key button on the main page, then *Verify*.
 
-**3. Enable the three APIs the app uses**
+   Both make a real test request, so a green result means the key works. If you get an error, the cause is almost always step 2 or step 3.
 
-Go to **APIs & Services → Library** and search for each of these, opening it and clicking **Enable**:
-
-| API | What it's for |
-|---|---|
-| **Routes API** | the traffic-aware drive time — the core feature |
-| **Places API** | destination autocomplete suggestions |
-| **Geocoding API** | turning your coordinates into a readable address |
-
-All three are required. Miss one and that feature silently stops working — most commonly, autocomplete returns nothing.
-
-> **Watch out:** enable **Places API**, not "Places API (New)". The app calls the classic autocomplete endpoint, and the new API won't answer it.
-
-**4. Create the key**
-
-Go to **APIs & Services → Credentials → Create Credentials → API key**. Copy the key that appears — it starts with `AIza`.
-
-**5. Restrict it (recommended)**
-
-On the key's edit page, under **API restrictions**, choose **Restrict key** and tick only the three APIs above. Leave **Application restrictions** set to *None* — Android app restriction requires a signing-certificate fingerprint that debug builds don't have a stable one for, and it will reject your requests.
-
-**6. Paste it into the app**
-
-Open ETA Alert → **Add / Update API Key**, paste, and tap verify. The app makes a real test request, so a green confirmation means the key genuinely works. If you see an error, it's almost always step 2 or step 3.
-
-Costs: Google's free monthly usage is generous relative to personal use — a tracking session is roughly 20 requests per hour — but the per-API allowances change, so check [current pricing](https://developers.google.com/maps/billing-and-pricing/pricing) if you plan to run it heavily. You can also set a budget alert under **Billing → Budgets & alerts**.
+Cost: each check is one Routes request, so about 20 requests per hour of watching. See [current pricing](https://developers.google.com/maps/billing-and-pricing/pricing).
 
 ---
 
-## Build & Run
+## Android app
 
-Requires Android Studio, a JDK, and the Android SDK.
+**Requirements:** Android 8.0 (API 26) or newer, plus location and notification permissions.
 
 ```bash
 ./gradlew assembleDebug     # build the APK
 ./gradlew installDebug      # build and install on a connected device
 ```
 
-Or open the project in Android Studio, let Gradle sync, and hit Run.
+Or open the project in Android Studio and press Run.
+
+**How it runs:** a foreground service holds a wake lock and checks traffic every 3 minutes. A WorkManager heartbeat restarts it if an aggressive battery manager kills it. The location you're checking from is detected automatically and turned into a readable address.
+
+**Stack:** Kotlin, Foreground Service + WorkManager, FusedLocationProvider, Google Routes / Places / Geocoding APIs, OkHttp + Gson, SharedPreferences, minSdk 26.
+
+Privacy policy: [devanshupathak9.github.io/ETAAlert](https://devanshupathak9.github.io/ETAAlert/)
+
+## Web app
+
+A static site with no backend, no npm dependencies and no third-party scripts. The files in [`web/`](web/) are exactly what your browser runs.
+
+```bash
+python3 -m http.server 8000 -d web     # then open http://localhost:8000
+node --test web/tests/*.test.mjs       # unit tests, nothing to install
+```
+
+**Deploying to Vercel:** import the repo, set **Root Directory** to `web`, choose the *Other* preset, and leave the build command empty. [`web/README.md`](web/README.md) covers the trust model, browser limits (keep the tab open; sound needs one tap), and contribution rules.
 
 ---
 
-## Tech Stack
+## Contributing
 
-Kotlin · Foreground Service + WorkManager · FusedLocationProvider · Google Routes / Places / Geocoding APIs · OkHttp + Gson · SharedPreferences · minSdk 26
+Issues and pull requests are welcome. Before you change the polling, expiry or trend logic, read [`CLAUDE.md`](CLAUDE.md): its "Things that will bite you" section lists bugs that already shipped once. For the web app, keep the trust model intact. Network code goes only in `web/js/google.js`, and no third-party scripts are allowed.

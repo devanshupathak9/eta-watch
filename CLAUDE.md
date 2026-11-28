@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**ETA Alert** — a single-module Android app (Kotlin) that polls traffic in the background and fires one push notification the moment the drive time to a destination drops below a user-set threshold. Tracking then stops. No backend: the user supplies their own Google Maps API key, stored in `SharedPreferences`, and every request goes device → Google directly.
+**ETA Watch** — a single-module Android app (Kotlin) that polls traffic in the background and fires one push notification the moment the drive time to a destination drops below a user-set threshold. Tracking then stops. No backend: the user supplies their own Google Maps API key, stored in `SharedPreferences`, and every request goes device → Google directly.
 
 ## Build & Run
 
@@ -18,6 +18,8 @@ Gradle wrapper 8.13, AGP 8.11.1, Kotlin 2.0.21, Java/JVM target 17, `compileSdk`
 ```
 
 There is no system JDK on this machine (`java` fails), but Android Studio bundles one. Prefix Gradle commands with `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`. The SDK path comes from the gitignored `local.properties` (`sdk.dir=`).
+
+The product name is **ETA Watch** (renamed from "ETA Alert"). Only user-facing text changed. The internal identifiers stay as they are: package `com.etaalert`, `Theme.ETAAlert`, `rootProject.name`, the wake-lock tag, web storage keys `etaalert.*` (renaming them would wipe users' saved keys), and the GitHub repo/Pages URL `ETAAlert`.
 
 `applicationId` is `com.etaalert.app` (Play requires three segments), but `namespace` and the Kotlin package are still `com.etaalert`. Don't "align" them: changing the applicationId makes it a different app on Play.
 

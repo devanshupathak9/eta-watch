@@ -596,7 +596,7 @@ function renderEta(eta, threshold) {
   card.classList.remove('near', 'far', 'hit');
   if (eta < 0) return;
   card.classList.add(eta <= threshold ? 'hit' : eta - threshold <= 5 ? 'near' : 'far');
-  document.title = `${eta} min · ETA Alert`;
+  document.title = `${eta} min · ETA Watch`;
 }
 
 function setStatus(msg, kind = 'warning') {
@@ -689,7 +689,7 @@ function leaveTracking() {
   currentSession = null;
   nextPollAt = null;
   expiresAt = null;
-  document.title = 'ETA Alert';
+  document.title = 'ETA Watch';
 }
 
 // ── Alert ────────────────────────────────────────────────────────────────────
@@ -736,7 +736,7 @@ function fireAlert({ etaMinutes, thresholdMinutes, session }) {
   clearInterval(titleFlash);
   titleFlash = setInterval(() => {
     on = !on;
-    document.title = on ? '🚨 TIME TO LEAVE' : `${etaMinutes} min · ETA Alert`;
+    document.title = on ? '🚨 TIME TO LEAVE' : `${etaMinutes} min · ETA Watch`;
   }, 1000);
 }
 
@@ -744,7 +744,7 @@ function dismissAlert() {
   stopAlarm();
   clearInterval(titleFlash);
   titleFlash = null;
-  document.title = 'ETA Alert';
+  document.title = 'ETA Watch';
   $('alertOverlay').hidden = true;
 }
 

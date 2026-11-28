@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ETA Alert</string>
+    <string name="app_name">ETA Watch</string>
     <string name="app_tagline">Know exactly when to leave</string>
 
     <!-- API Key Screen -->
@@ -21,17 +21,17 @@
     <string name="btn_save_anyway">Save Anyway</string>
     <string name="error_empty_api_key">Please enter a valid API key</string>
 
-    <string name="error_notification_permission">Notifications are blocked, so ETA Alert cannot tell you when to leave. Enable notifications for ETA Alert in Settings, then try again.</string>
+    <string name="error_notification_permission">Notifications are blocked, so ETA Watch cannot tell you when to leave. Enable notifications for ETA Watch in Settings, then try again.</string>
 
     <!-- Location Prominent Disclosure (Google Play policy requirement) -->
-    <string name="disclosure_title">ETA Alert uses your location</string>
-    <string name="disclosure_body">ETA Alert collects your device location, including while the app is closed or not in use, so it can keep checking live traffic between where you are and your destination.\n\nYour location is sent directly from this device to Google Maps to calculate your drive time. It is never sent to us, never stored on a server, and never shared with anyone else.\n\nLocation is only used while you are tracking a trip. Tracking stops automatically when you are alerted or when your tracking window ends.</string>
+    <string name="disclosure_title">ETA Watch uses your location</string>
+    <string name="disclosure_body">ETA Watch collects your device location, including while the app is closed or not in use, so it can keep checking live traffic between where you are and your destination.\n\nYour location is sent directly from this device to Google Maps to calculate your drive time. It is never sent to us, never stored on a server, and never shared with anyone else.\n\nLocation is only used while you are tracking a trip. Tracking stops automatically when you are alerted or when your tracking window ends.</string>
     <string name="disclosure_accept">Allow location</string>
     <string name="disclosure_decline">Not now</string>
-    <string name="disclosure_declined">ETA Alert needs your location to check traffic. You can start tracking once you allow it.</string>
+    <string name="disclosure_declined">ETA Watch needs your location to check traffic. You can start tracking once you allow it.</string>
 
     <!-- Setup Screen -->
-    <string name="setup_title">ETA Alert</string>
+    <string name="setup_title">ETA Watch</string>
     <string name="setup_subtitle">Know exactly when to leave</string>
     <string name="label_destination">Where are you going?</string>
     <string name="hint_destination">Search destination (e.g. Times Square, New York)</string>

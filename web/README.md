@@ -1,6 +1,6 @@
-# ETA Alert — Web
+# ETA Watch — Web
 
-A browser version of the ETA Alert Android app. Choose a destination and a target drive time, and the page checks live traffic every 3 minutes. It sounds **one alarm** the moment the drive time drops to your target or below, then stops.
+A browser version of the ETA Watch Android app. Choose a destination and a target drive time, and the page checks live traffic every 3 minutes. It sounds **one alarm** the moment the drive time drops to your target or below, then stops.
 
 It is a static site: HTML, CSS and plain JavaScript modules. There's no build step, no npm dependencies, no backend and no third-party scripts. The files in this folder are exactly what your browser runs.
 

@@ -86,7 +86,7 @@ Play Console → **Policy** → **App content** → **Sensitive app permissions*
 
 Paste as the feature description:
 
-> ETA Alert repeatedly calculates the live traffic drive time between the user's
+> ETA Watch repeatedly calculates the live traffic drive time between the user's
 > current position and a destination they entered, then sends a single
 > notification the moment that drive time drops below a threshold they set. The
 > user's location is the origin point of that calculation, so the feature cannot
@@ -112,7 +112,7 @@ Play Console → **Grow** → **Main store listing**.
 ### App name (30 characters max)
 
 ```
-ETA Alert
+ETA Watch
 ```
 
 ### Short description (80 characters max)
@@ -128,7 +128,7 @@ Get one alert the moment traffic clears and it's time to leave. Stop refreshing.
 ```
 Stop opening Google Maps every ten minutes to see whether the traffic has cleared.
 
-ETA Alert watches it for you. Tell it where you're going, how long the drive
+ETA Watch watches it for you. Tell it where you're going, how long the drive
 needs to get down to, and how long to keep watching. Then put your phone down.
 The moment live traffic drops your drive time below your target, you get one
 loud notification — and tracking stops on its own.
@@ -160,7 +160,7 @@ gone the moment you uninstall.
 
 SETUP NOTE — PLEASE READ
 
-ETA Alert uses your own Google Maps API key rather than the developer's, which
+ETA Watch uses your own Google Maps API key rather than the developer's, which
 is why the app is free and collects nothing. Before first use you'll need to
 create a key at console.cloud.google.com and enable the Routes API, Places API,
 and Geocoding API on it. The app walks you through this on the first screen.

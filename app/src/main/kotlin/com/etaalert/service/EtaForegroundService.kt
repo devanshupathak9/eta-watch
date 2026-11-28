@@ -267,7 +267,7 @@ class EtaForegroundService : Service() {
 
         val alertChannel = NotificationChannel(
             CHANNEL_ALERT,
-            "ETA Alert",
+            "ETA Watch",
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
             description = "Fires when it's time to leave"
