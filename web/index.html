@@ -37,62 +37,25 @@
   </header>
 
   <main id="main">
-    <!-- ── View: API key ─────────────────────────────────────────────── -->
-    <section id="viewKey" class="view" hidden>
-      <div class="hero">
-        <h1>Leave at exactly the right time.</h1>
-        <p class="lede">ETA Alert checks live traffic every 3 minutes and sounds <strong>one alarm</strong> the moment your drive time drops below your target.</p>
-      </div>
-
-      <div class="card">
-        <h2>Your Google Maps API key</h2>
-        <p class="muted">There's no server and no account. This page sends your key only to Google, from your own browser. <button type="button" class="inline-link" data-open-privacy>See how this is enforced</button>.</p>
-
-        <form id="keyForm" class="stack" novalidate>
-          <div class="field">
-            <label class="label" for="keyInput">API key</label>
-            <div class="input-row">
-              <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" required>
-              <button type="button" class="icon-btn" id="btnToggleKey" aria-label="Show key" aria-pressed="false">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7.5C2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5Zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
-              </button>
-            </div>
-          </div>
-          <label class="check">
-            <input type="checkbox" id="keyRemember">
-            <span>Remember on this device <span class="muted">(otherwise it's forgotten when you close this tab)</span></span>
-          </label>
-
-          <ul id="keyChecks" class="checks" hidden>
-            <li data-api="routes"><span class="dot"></span><span><strong>Routes API</strong>: live drive time <em>(required)</em></span><small></small></li>
-            <li data-api="places"><span class="dot"></span><span><strong>Places API (New)</strong>: destination search <em>(required)</em></span><small></small></li>
-            <li data-api="geocoding"><span class="dot"></span><span><strong>Geocoding API</strong>: readable "From" address <em>(optional)</em></span><small></small></li>
-          </ul>
-
-          <div class="actions">
-            <button type="submit" class="btn primary" id="btnVerifyKey">Verify &amp; continue</button>
-            <button type="button" class="btn ghost" id="btnKeyBack" hidden>Cancel</button>
-          </div>
-        </form>
-
-        <details class="help">
-          <summary>How do I get a key? (about 10 minutes)</summary>
-          <ol>
-            <li>Open the <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Google Cloud console</a> and create a project.</li>
-            <li>Attach a billing account. It's required even for the free tier.</li>
-            <li>Enable <a href="https://console.cloud.google.com/apis/library/routes.googleapis.com" target="_blank" rel="noopener noreferrer">Routes API</a>, <a href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener noreferrer">Places API (New)</a> and, optionally, <a href="https://console.cloud.google.com/apis/library/geocoding-backend.googleapis.com" target="_blank" rel="noopener noreferrer">Geocoding API</a>.</li>
-            <li>Under <strong>Credentials → Create credentials → API key</strong>, copy the key.</li>
-            <li><strong>Lock it down:</strong> set <em>Application restrictions → Websites</em> to this site's address, and <em>API restrictions</em> to the APIs above. A key restricted this way won't work anywhere except this site.</li>
-          </ol>
-          <p class="muted">The web version needs <strong>Places API (New)</strong>. Browsers can't call the classic Places API that the Android app uses. A key with website restrictions won't work in the Android app, so create a separate key for each.</p>
-        </details>
-      </div>
-    </section>
-
-    <!-- ── View: setup ───────────────────────────────────────────────── -->
+    <!-- ── View: setup (the main page, like the Android app) ─────────── -->
     <section id="viewSetup" class="view" hidden>
+      <div class="hero">
+        <p class="eyebrow">Live traffic · one alarm</p>
+        <h1>Know exactly when to leave.</h1>
+        <p class="lede">Set a destination and the drive time you're waiting for. ETA Alert checks live traffic every 3 minutes and sounds <strong>one alarm</strong> the moment it drops to your target.</p>
+      </div>
+
+      <button type="button" class="key-status missing" id="keyStatus">
+        <span class="key-icon"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12.65 10A6 6 0 1 0 12.65 14H17v4h4v-4h2v-4H12.65ZM7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg></span>
+        <span class="key-text">
+          <strong id="keyStatusTitle">Add your Google Maps API key</strong>
+          <span id="keyStatusSub">Needed before you can start. It stays in your browser.</span>
+        </span>
+        <span class="key-action" id="keyStatusAction">Add key</span>
+      </button>
+
       <div class="card">
-        <h2>Where are you going?</h2>
+        <h2>Plan your trip</h2>
         <form id="setupForm" class="stack" novalidate>
           <fieldset class="field">
             <legend class="label">From</legend>
@@ -112,11 +75,11 @@
           </fieldset>
 
           <div class="field combo">
-            <label class="label" for="destInput">To</label>
+            <label class="label" for="destInput">Where are you going?</label>
             <input id="destInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search a destination" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destList" required>
             <ul id="destList" class="suggestions" role="listbox" hidden></ul>
+            <p class="powered muted">Search powered by Google</p>
           </div>
-          <p class="powered muted">Search powered by Google</p>
 
           <div class="field">
             <label class="label" for="thresholdInput">Alert me when the drive time is at most</label>
@@ -150,9 +113,82 @@
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
               Test alarm sound
             </button>
-            <button type="button" class="btn ghost small" id="btnChangeKey">Change API key</button>
           </div>
         </form>
+      </div>
+
+      <section class="how" aria-labelledby="howTitle">
+        <h2 id="howTitle">How it works</h2>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div><strong>Set your trip</strong><p>Choose where you're going and the drive time you're waiting for.</p></div></li>
+          <li><span class="step-n">2</span><div><strong>It watches traffic</strong><p>Every 3 minutes it asks Google for the live, traffic-aware drive time.</p></div></li>
+          <li><span class="step-n">3</span><div><strong>One alarm, then it stops</strong><p>When the drive time hits your target, an alarm tells you to leave. Nothing more.</p></div></li>
+        </ol>
+      </section>
+
+      <ul class="trust" aria-label="Privacy">
+        <li><button type="button" class="trust-chip" data-open-privacy>No server or account</button></li>
+        <li><button type="button" class="trust-chip" data-open-privacy>Key stays in your browser</button></li>
+        <li><a class="trust-chip" href="https://github.com/devanshupathak9/ETAAlert/tree/master/web" target="_blank" rel="noopener noreferrer">100% open source</a></li>
+      </ul>
+    </section>
+
+    <!-- ── View: API key ─────────────────────────────────────────────── -->
+    <section id="viewKey" class="view" hidden>
+      <button type="button" class="back-link" id="btnKeyBack">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2Z"/></svg>
+        Back
+      </button>
+
+      <div class="card">
+        <div class="card-head">
+          <span class="key-icon big"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12.65 10A6 6 0 1 0 12.65 14H17v4h4v-4h2v-4H12.65ZM7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"/></svg></span>
+          <div>
+            <h1 class="title">Google Maps API key</h1>
+            <p class="muted">Stored only in this browser and sent only to Google. <button type="button" class="inline-link" data-open-privacy>See how that's enforced</button></p>
+          </div>
+        </div>
+
+        <div id="keyNotice" class="banner info" role="status" hidden></div>
+
+        <form id="keyForm" class="stack" novalidate>
+          <div class="field">
+            <label class="label" for="keyInput">Paste your API key</label>
+            <div class="input-row">
+              <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" required>
+              <button type="button" class="icon-btn" id="btnToggleKey" aria-label="Show key" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7.5C2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5Zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+              </button>
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="keyRemember">
+            <span>Remember on this device <span class="muted">(otherwise it's forgotten when you close this tab)</span></span>
+          </label>
+
+          <ul id="keyChecks" class="checks" hidden>
+            <li data-api="routes"><span class="dot"></span><span><strong>Routes API</strong>: live drive time <em>(required)</em></span><small></small></li>
+            <li data-api="places"><span class="dot"></span><span><strong>Places API (New)</strong>: destination search <em>(required)</em></span><small></small></li>
+            <li data-api="geocoding"><span class="dot"></span><span><strong>Geocoding API</strong>: readable "From" address <em>(optional)</em></span><small></small></li>
+          </ul>
+
+          <div class="actions">
+            <button type="submit" class="btn primary big" id="btnVerifyKey">Verify &amp; continue</button>
+          </div>
+          <button type="button" class="btn ghost small danger-text" id="btnRemoveKey" hidden>Remove saved key</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>How to create your key <span class="muted small">(about 10 minutes)</span></h2>
+        <ol class="steps compact">
+          <li><span class="step-n">1</span><div>Open the <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Google Cloud console</a> and create a project.</div></li>
+          <li><span class="step-n">2</span><div>Attach a billing account. Google requires one even for the free tier.</div></li>
+          <li><span class="step-n">3</span><div>Enable <a href="https://console.cloud.google.com/apis/library/routes.googleapis.com" target="_blank" rel="noopener noreferrer">Routes API</a> and <a href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener noreferrer">Places API (New)</a>. <a href="https://console.cloud.google.com/apis/library/geocoding-backend.googleapis.com" target="_blank" rel="noopener noreferrer">Geocoding API</a> is optional.</div></li>
+          <li><span class="step-n">4</span><div>Go to <strong>Credentials → Create credentials → API key</strong> and copy the key.</div></li>
+          <li><span class="step-n">5</span><div><strong>Lock it down:</strong> under <em>Application restrictions → Websites</em>, add this site's address, and limit <em>API restrictions</em> to the APIs above. The key then won't work on any other site.</div></li>
+        </ol>
+        <p class="muted small note">The web version needs <strong>Places API (New)</strong>, because browsers can't call the classic Places API the Android app uses. A website-restricted key won't work in the Android app, so use a separate key for each.</p>
       </div>
     </section>
 

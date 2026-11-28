@@ -152,7 +152,10 @@ class PlaceSearch {
 
   async search(q) {
     const apiKey = keyStore.get();
-    if (!apiKey) return;
+    if (!apiKey) {
+      this.renderNoKey();
+      return;
+    }
     const seq = ++this.seq;
     try {
       const near = lastFix ? { latitude: lastFix.latitude, longitude: lastFix.longitude } : undefined;
@@ -186,6 +189,22 @@ class PlaceSearch {
     if (items.length === 0) {
       this.list.append(el('li', { class: 'none', text: 'No matches' }));
     }
+    this.list.hidden = false;
+    this.input.setAttribute('aria-expanded', 'true');
+  }
+
+  /** Without a key there's nothing to search with, so offer a shortcut to add one. */
+  renderNoKey() {
+    this.items = [];
+    const li = el('li', { class: 'none cta' },
+      el('span', { class: 'main', text: 'Add your API key to search places' }),
+      el('span', { class: 'secondary', text: 'Google needs a key to suggest destinations.' }));
+    li.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      this.close();
+      openKeyView({ notice: 'Add your key to search places. Your trip details are kept.' });
+    });
+    this.list.replaceChildren(li);
     this.list.hidden = false;
     this.input.setAttribute('aria-expanded', 'true');
   }
@@ -237,10 +256,31 @@ class PlaceSearch {
 
 const keyInput = $('keyInput');
 
-function openKeyView({ error } = {}) {
+let startAfterKey = false; // user pressed Start without a key
+
+function maskKey(key) {
+  return key.length > 8 ? `${key.slice(0, 4)}…${key.slice(-4)}` : '••••';
+}
+
+function updateKeyStatus() {
+  const key = keyStore.get();
+  const b = $('keyStatus');
+  b.classList.toggle('missing', !key);
+  b.classList.toggle('ready', !!key);
+  $('keyStatusTitle').textContent = key ? 'API key connected' : 'Add your Google Maps API key';
+  $('keyStatusSub').textContent = key
+    ? `${maskKey(key)} · ${keyStore.isRemembered() ? 'remembered on this device' : 'kept for this tab only'}`
+    : 'Needed before you can start. It stays in your browser.';
+  $('keyStatusAction').textContent = key ? 'Change' : 'Add key';
+}
+
+function openKeyView({ error, notice } = {}) {
   keyInput.value = keyStore.get() ?? '';
+  keyInput.type = 'password';
   $('keyRemember').checked = keyStore.isRemembered();
-  $('btnKeyBack').hidden = !keyStore.get();
+  $('btnRemoveKey').hidden = !keyStore.get();
+  $('keyNotice').hidden = !notice;
+  $('keyNotice').textContent = notice ?? '';
   const checks = $('keyChecks');
   checks.hidden = true;
   for (const li of checks.children) {
@@ -254,6 +294,7 @@ function openKeyView({ error } = {}) {
     li.querySelector('small').textContent = error;
   }
   show('key');
+  if (!keyInput.value) keyInput.focus();
 }
 
 $('btnToggleKey').addEventListener('click', (e) => {
@@ -263,7 +304,16 @@ $('btnToggleKey').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-label', reveal ? 'Hide key' : 'Show key');
 });
 
-$('btnKeyBack').addEventListener('click', () => show('setup'));
+$('btnKeyBack').addEventListener('click', () => {
+  startAfterKey = false;
+  openSetupView();
+});
+
+$('btnRemoveKey').addEventListener('click', () => {
+  if (tracker.active) return;
+  keyStore.clear();
+  openSetupView({ notice: { kind: 'info', text: 'Your API key was removed from this browser.' } });
+});
 
 $('keyForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -301,7 +351,11 @@ $('keyForm').addEventListener('submit', async (e) => {
     keyStore.set(key, $('keyRemember').checked);
     keyInput.value = '';
     keyInput.type = 'password';
-    setTimeout(() => openSetupView(), result.geocoding.ok ? 600 : 1800);
+    const text = startAfterKey
+      ? 'Key saved. Tap "Start tracking" to begin.'
+      : 'Key saved. You\'re ready to go.';
+    startAfterKey = false;
+    setTimeout(() => openSetupView({ notice: { kind: 'success', text } }), result.geocoding.ok ? 700 : 1800);
   }
 });
 
@@ -360,9 +414,11 @@ $('btnThreshMinus').addEventListener('click', () => nudgeThreshold(-1));
 $('btnThreshPlus').addEventListener('click', () => nudgeThreshold(1));
 
 $('btnTestAlarm').addEventListener('click', () => testAlarm());
-$('btnChangeKey').addEventListener('click', () => openKeyView());
+$('keyStatus').addEventListener('click', () => openKeyView());
 
-async function openSetupView({ notice } = {}) {
+/** Fill the form with the last-used settings. Only at page load, so a trip
+ *  the user is typing survives a detour through the key screen. */
+function restorePrefs() {
   const prefs = prefsStore.load();
   if (Number.isFinite(prefs.threshold)) thresholdInput.value = String(prefs.threshold);
   if (prefs.duration) {
@@ -372,6 +428,10 @@ async function openSetupView({ notice } = {}) {
   if (prefs.originType === 'place') {
     document.querySelector('input[name="originType"][value="place"]').checked = true;
   }
+}
+
+async function openSetupView({ notice } = {}) {
+  updateKeyStatus();
   syncOriginUi();
   showSetupError('');
   setNotice(notice);
@@ -402,6 +462,14 @@ function setNotice(notice) {
 $('setupForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   showSetupError('');
+
+  // Like the Android app: no key, no tracking. Send them to add one and keep
+  // the trip they've filled in.
+  if (!keyStore.get()) {
+    startAfterKey = true;
+    openKeyView({ notice: 'Add your Google Maps API key to start tracking. Your trip details are kept.' });
+    return;
+  }
 
   // Unlock sound while we still hold the click's user-gesture permission.
   unlockAudio();
@@ -810,16 +878,17 @@ $('btnWipe').addEventListener('click', () => {
   destSearch.set(null);
   originSearch.set(null);
   dialog.close();
-  openKeyView();
+  openSetupView({ notice: { kind: 'success', text: 'Your key, tracking session and settings were removed from this browser.' } });
 });
 
 // ── Boot ─────────────────────────────────────────────────────────────────────
 
 function boot() {
+  restorePrefs();
   if (!keyStore.get()) {
     // A session can outlive a tab-scoped key. Without the key it can't continue.
     sessionStore.clear();
-    openKeyView();
+    openSetupView();
     return;
   }
   const saved = sessionStore.load();
