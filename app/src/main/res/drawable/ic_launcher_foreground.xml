@@ -1,25 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ETA Watch mark: a dial whose hand has swept into the green target zone.
-     Same geometry as web/favicon.svg; keep the two in sync. -->
+<!-- ETA Watch mark: a destination pin whose head is a clock face, with the hand
+     inside the green target wedge (drive time has dropped to the target).
+     Same geometry as web/favicon.svg; keep the two in sync. The pin spans
+     y 24..84 so it sits inside the adaptive-icon safe zone (r = 33). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Pin with a round clock-face hole (even-odd), so the background shows through. -->
     <path
-        android:pathData="M84.83,57.24A31,31 0,1 1,50.76 23.17"
+        android:fillColor="@color/white"
+        android:fillType="evenOdd"
+        android:pathData="M54,84L36.06,58.74A22,22 0,1 1,71.94 58.74Z M54,31.5a14.5,14.5 0,1 1,0 29a14.5,14.5 0,1 1,0 -29Z" />
+    <!-- Target wedge: 12 to 3 o'clock. -->
+    <path
+        android:fillColor="@color/green"
+        android:pathData="M54,46L54,31.5A14.5,14.5 0,0 1,68.5 46Z" />
+    <!-- Hand. -->
+    <path
+        android:pathData="M54,46L60.72,39.28"
         android:strokeColor="@color/white"
-        android:strokeWidth="7" />
-    <path
-        android:pathData="M57.24,23.17A31,31 0,0 1,84.83 50.76"
-        android:strokeColor="@color/green"
-        android:strokeWidth="7" />
-    <path
-        android:pathData="M54,54L68.5,39.5"
-        android:strokeColor="@color/white"
-        android:strokeWidth="6"
+        android:strokeWidth="3.5"
         android:strokeLineCap="round" />
     <path
         android:fillColor="@color/white"
-        android:pathData="M54,54m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+        android:pathData="M54,46m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
 </vector>
