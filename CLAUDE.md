@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Run
 
-Gradle wrapper 8.9, AGP 8.2.0, Kotlin 1.9.22, `minSdk 26` / `targetSdk 34`, ViewBinding enabled (but the code uses `findViewById` throughout — don't assume binding classes exist).
+Gradle wrapper 8.13, AGP 8.11.1, Kotlin 2.0.21, Java/JVM target 17, `compileSdk`/`targetSdk 36`, `minSdk 26`. ViewBinding is enabled, but the code uses `findViewById` throughout, so don't assume binding classes exist.
 
 ```bash
 ./gradlew assembleDebug          # build APK
@@ -17,7 +17,11 @@ Gradle wrapper 8.9, AGP 8.2.0, Kotlin 1.9.22, `minSdk 26` / `targetSdk 34`, View
 ./gradlew clean
 ```
 
-Requires a JDK and an Android SDK (`local.properties` with `sdk.dir=`, or `ANDROID_HOME`); neither is currently present in this checkout's environment, so Gradle tasks will fail here until they are set up.
+There is no system JDK on this machine (`java` fails), but Android Studio bundles one. Prefix Gradle commands with `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`. The SDK path comes from the gitignored `local.properties` (`sdk.dir=`).
+
+`applicationId` is `com.etaalert.app` (Play requires three segments), but `namespace` and the Kotlin package are still `com.etaalert`. Don't "align" them: changing the applicationId makes it a different app on Play.
+
+`targetSdk 36` enforces edge-to-edge with no opt-out. The Activity layout roots use `android:fitsSystemWindows="true"` to keep content off the system bars, so any new Activity layout needs the same.
 
 There are **no test sources** (`app/src/test` / `app/src/androidTest` do not exist), despite `testInstrumentationRunner` being declared. Adding a test requires creating the source set first. `EtaEvaluator` is the only pure-logic class and is the natural first unit-test target — note it reads `System.currentTimeMillis()` internally, so expiry is not injectable as written.
 
@@ -53,11 +57,24 @@ SetupActivity ──► EtaForegroundService (ACTION_START) + EtaWorker.schedule
 - **`ACTION_START` vs `ACTION_RESUME`.** Only `ACTION_START` (user pressing Start in `SetupActivity`) resets `saveTrackingStartTime`, `savePollCount` and `saveLastEta`. `ACTION_RESUME` — sent by `EtaWorker`, and used for the null-intent `START_STICKY` restart — keeps the original start time, and bails out immediately if the window has already expired. Reviving a session with `ACTION_START` renews the tracking window forever; that bug shipped once.
 - The service is `START_STICKY`, so the system can re-create it with a null intent. That path resumes if `prefs.isTracking()` and otherwise calls `stopTracking()` — it must never fall through, or `onCreate()`'s unconditional 3-hour wake lock is held by a service that does nothing. `EtaWorker` is still the primary reviver of a live session, since `onDestroy()` writes `saveTracking(false)`.
 - `LocalBroadcastManager` is deprecated but is the established IPC path between service and `StatusActivity`; keep using it rather than mixing in a second mechanism.
+- **Location disclosure is a Play policy requirement.** `SetupActivity.showLocationDisclosure()` shows a non-cancellable dialog before the system location prompt and stores acceptance in `AppPreferences`. The permission request must stay behind an affirmative tap. If you change what location data is collected or how it's used, update the dialog text, the privacy policy in `docs/index.html` (served by GitHub Pages), and the Data safety answers in `docs/PLAY_STORE.md`.
 - API-key validation logic is duplicated in `ApiKeyActivity.validateApiKey()` and `SetupActivity.validateApiKey()`; change both, or extract it.
 - All user-facing text lives in `res/values/strings.xml` — a few strings are still hardcoded in `SetupActivity`/`ApiKeyActivity`; prefer adding a resource.
 
+## Web version (`web/`)
+
+A static, dependency-free port: plain ES modules, no build step, deployed to Vercel with Root Directory `web`. It's open source so users can verify their API key isn't leaked, and that trust model is the main constraint:
+
+- `web/js/google.js` is the **only** file that does network I/O. Any new host must be added to the CSP `connect-src` in **both** `web/index.html` (meta tag) and `web/vercel.json` (header), and to the privacy dialog and `web/README.md`. Never add third-party scripts, fonts, CDNs, analytics or a bundler.
+- Put network or user text into the DOM with `textContent`/`setAttribute`, never `innerHTML`.
+- `web/js/tracker.js` is a DOM-free port of `EtaForegroundService` with the same regression rules (`start()` vs `resume()` ↔ `ACTION_START` vs `ACTION_RESUME`, the three expiry guards, an in-memory-only trend baseline). Its dependencies are injected. Test with `node --test web/tests/*.test.mjs` (Node 22, no install). Pass the glob, because a directory argument fails.
+- Differences from Android: autocomplete uses **Places API (New)** (`places.googleapis.com`), because the classic endpoint has no CORS. The destination is a `placeId`, with free-text `address` as a fallback. A bad key comes back as **HTTP 400 with `reason: API_KEY_INVALID`**, not 403, so `errorFrom()` checks `error.details[].reason`. (The Android `DirectionsRepository` checks for 403 only, so it treats a deleted key as a transient failure.)
+- Audio can only start after a user gesture: `unlockAudio()` runs in the Start click handler, and a resumed session asks for a tap.
+- Run locally with `python3 -m http.server 8000 -d web`. Modules don't load over `file://`.
+
 ## Conventions
 
+- Release builds are signed AABs made in Android Studio (see `docs/PLAY_STORE.md`). Bump `versionCode` for every Play upload. Keystores, `keystore.properties`, `*.aab` and `*.apk` are gitignored and must never be committed.
 - Kotlin sources live under `app/src/main/kotlin/` (not `java/`), package `com.etaalert`.
 - Networking is OkHttp + Gson `JsonParser` with hand-written JSON string bodies; repositories wrap calls in `withContext(Dispatchers.IO)` and swallow exceptions into `null` / `emptyList()`.
 - The "things that will bite you" notes above encode past regressions, not style preferences. Each one describes a bug that shipped; treat them as constraints when changing polling, duration, or trend logic.

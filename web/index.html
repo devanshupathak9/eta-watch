@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!--
+    The browser enforces this policy. connect-src lists the ONLY hosts this page
+    may send data to: Google's Routes, Places and Geocoding APIs. Any other
+    request (to a server, analytics, anywhere) is blocked before it leaves your
+    browser. vercel.json sends the same policy as an HTTP header.
+  -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://routes.googleapis.com https://places.googleapis.com https://maps.googleapis.com; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="Get one alarm the moment the drive time to your destination drops below your target. Open source and runs in your browser; your Google Maps API key goes only to Google.">
+  <meta name="theme-color" content="#1976D2">
+  <title>ETA Alert</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ETA Alert home">
+      <img src="favicon.svg" alt="" width="28" height="28">
+      <span>ETA Alert</span>
+    </a>
+    <nav class="topnav">
+      <button type="button" class="link-btn" id="btnPrivacy">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm-1.4 15.2-3.6-3.6 1.4-1.4 2.2 2.2 5.6-5.6 1.4 1.4-7 7Z"/></svg>
+        <span>Privacy</span>
+      </button>
+      <a class="link-btn" href="https://github.com/devanshupathak9/ETAAlert" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- ── View: API key ─────────────────────────────────────────────── -->
+    <section id="viewKey" class="view" hidden>
+      <div class="hero">
+        <h1>Leave at exactly the right time.</h1>
+        <p class="lede">ETA Alert checks live traffic every 3 minutes and sounds <strong>one alarm</strong> the moment your drive time drops below your target.</p>
+      </div>
+
+      <div class="card">
+        <h2>Your Google Maps API key</h2>
+        <p class="muted">There's no server and no account. This page sends your key only to Google, from your own browser. <button type="button" class="inline-link" data-open-privacy>See how this is enforced</button>.</p>
+
+        <form id="keyForm" class="stack" novalidate>
+          <div class="field">
+            <label class="label" for="keyInput">API key</label>
+            <div class="input-row">
+              <input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…" required>
+              <button type="button" class="icon-btn" id="btnToggleKey" aria-label="Show key" aria-pressed="false">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 5c-5 0-9.27 3.11-11 7.5C2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5Zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z"/></svg>
+              </button>
+            </div>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="keyRemember">
+            <span>Remember on this device <span class="muted">(otherwise it's forgotten when you close this tab)</span></span>
+          </label>
+
+          <ul id="keyChecks" class="checks" hidden>
+            <li data-api="routes"><span class="dot"></span><span><strong>Routes API</strong>: live drive time <em>(required)</em></span><small></small></li>
+            <li data-api="places"><span class="dot"></span><span><strong>Places API (New)</strong>: destination search <em>(required)</em></span><small></small></li>
+            <li data-api="geocoding"><span class="dot"></span><span><strong>Geocoding API</strong>: readable "From" address <em>(optional)</em></span><small></small></li>
+          </ul>
+
+          <div class="actions">
+            <button type="submit" class="btn primary" id="btnVerifyKey">Verify &amp; continue</button>
+            <button type="button" class="btn ghost" id="btnKeyBack" hidden>Cancel</button>
+          </div>
+        </form>
+
+        <details class="help">
+          <summary>How do I get a key? (about 10 minutes)</summary>
+          <ol>
+            <li>Open the <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Google Cloud console</a> and create a project.</li>
+            <li>Attach a billing account. It's required even for the free tier.</li>
+            <li>Enable <a href="https://console.cloud.google.com/apis/library/routes.googleapis.com" target="_blank" rel="noopener noreferrer">Routes API</a>, <a href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener noreferrer">Places API (New)</a> and, optionally, <a href="https://console.cloud.google.com/apis/library/geocoding-backend.googleapis.com" target="_blank" rel="noopener noreferrer">Geocoding API</a>.</li>
+            <li>Under <strong>Credentials → Create credentials → API key</strong>, copy the key.</li>
+            <li><strong>Lock it down:</strong> set <em>Application restrictions → Websites</em> to this site's address, and <em>API restrictions</em> to the APIs above. A key restricted this way won't work anywhere except this site.</li>
+          </ol>
+          <p class="muted">The web version needs <strong>Places API (New)</strong>. Browsers can't call the classic Places API that the Android app uses. A key with website restrictions won't work in the Android app, so create a separate key for each.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ── View: setup ───────────────────────────────────────────────── -->
+    <section id="viewSetup" class="view" hidden>
+      <div class="card">
+        <h2>Where are you going?</h2>
+        <form id="setupForm" class="stack" novalidate>
+          <fieldset class="field">
+            <legend class="label">From</legend>
+            <div class="segmented" role="radiogroup" aria-label="Starting point">
+              <label><input type="radio" name="originType" value="current" checked><span>My location</span></label>
+              <label><input type="radio" name="originType" value="place"><span>Another place</span></label>
+            </div>
+            <div id="originCurrent" class="origin-current">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm8.94 3A8.99 8.99 0 0 0 13 3.06V1h-2v2.06A8.99 8.99 0 0 0 3.06 11H1v2h2.06A8.99 8.99 0 0 0 11 20.94V23h2v-2.06A8.99 8.99 0 0 0 20.94 13H23v-2h-2.06ZM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg>
+              <span id="originCurrentText" class="muted">Location not detected yet</span>
+              <button type="button" class="btn small" id="btnLocate">Detect</button>
+            </div>
+            <div id="originPlaceWrap" class="combo" hidden>
+              <input id="originInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search a starting address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="originList">
+              <ul id="originList" class="suggestions" role="listbox" hidden></ul>
+            </div>
+          </fieldset>
+
+          <div class="field combo">
+            <label class="label" for="destInput">To</label>
+            <input id="destInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search a destination" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destList" required>
+            <ul id="destList" class="suggestions" role="listbox" hidden></ul>
+          </div>
+          <p class="powered muted">Search powered by Google</p>
+
+          <div class="field">
+            <label class="label" for="thresholdInput">Alert me when the drive time is at most</label>
+            <div class="threshold">
+              <button type="button" class="icon-btn" id="btnThreshMinus" aria-label="Decrease by one minute">−</button>
+              <input id="thresholdInput" type="number" inputmode="numeric" min="1" max="600" step="1" value="20" required>
+              <span class="unit">min</span>
+              <button type="button" class="icon-btn" id="btnThreshPlus" aria-label="Increase by one minute">+</button>
+            </div>
+          </div>
+
+          <fieldset class="field">
+            <legend class="label">Keep checking for</legend>
+            <div class="chips" id="durationChips" role="radiogroup" aria-label="Tracking duration">
+              <label><input type="radio" name="duration" value="15"><span>15 min</span></label>
+              <label><input type="radio" name="duration" value="30"><span>30 min</span></label>
+              <label><input type="radio" name="duration" value="60" checked><span>1 h</span></label>
+              <label><input type="radio" name="duration" value="90"><span>1.5 h</span></label>
+              <label><input type="radio" name="duration" value="120"><span>2 h</span></label>
+              <label><input type="radio" name="duration" value="180"><span>3 h</span></label>
+            </div>
+          </fieldset>
+
+          <p id="setupError" class="error" role="alert" hidden></p>
+
+          <div class="actions">
+            <button type="submit" class="btn primary big" id="btnStart">Start tracking</button>
+          </div>
+          <div class="actions secondary">
+            <button type="button" class="btn ghost small" id="btnTestAlarm">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77Z"/></svg>
+              Test alarm sound
+            </button>
+            <button type="button" class="btn ghost small" id="btnChangeKey">Change API key</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ── View: tracking ────────────────────────────────────────────── -->
+    <section id="viewTracking" class="view" hidden>
+      <div class="card eta-card" id="etaCard">
+        <p class="eta-label">Drive time to <strong id="tDest"></strong></p>
+        <div class="eta-row" aria-live="polite">
+          <span class="eta-value" id="tEta">--</span>
+          <span class="eta-unit">min</span>
+          <span class="trend" id="tTrend" hidden></span>
+        </div>
+        <p class="eta-target">Alarm at <strong id="tThreshold"></strong> min or less</p>
+        <p class="eta-meta" id="tMeta"></p>
+
+        <figure class="spark" id="tSparkWrap" hidden>
+          <svg id="tSpark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label="Drive time over this session"></svg>
+          <figcaption class="muted" id="tProjection"></figcaption>
+        </figure>
+      </div>
+
+      <div id="tAudio" class="banner warning" role="alert" hidden>
+        <strong>Alarm sound is off.</strong> Browsers mute pages after a reload until you interact. Tap anywhere on this page to turn it back on.
+      </div>
+      <div id="tStatus" class="banner" role="status" hidden></div>
+
+      <div class="card">
+        <dl class="facts">
+          <div><dt>From</dt><dd id="tFrom">—</dd></div>
+          <div><dt>Next check</dt><dd id="tNext">—</dd></div>
+          <div><dt>Stops checking in</dt><dd id="tRemaining">—</dd></div>
+          <div><dt>Checks so far</dt><dd id="tPolls">0</dd></div>
+        </dl>
+        <div class="actions">
+          <button type="button" class="btn" id="btnCheckNow">Check now</button>
+          <button type="button" class="btn danger" id="btnStop">Stop tracking</button>
+        </div>
+        <label class="check" id="wakeLockRow" hidden>
+          <input type="checkbox" id="wakeLockToggle">
+          <span>Keep screen awake <span class="muted">(recommended on phones)</span></span>
+        </label>
+      </div>
+
+      <div class="banner info">
+        <strong>Keep this tab open.</strong> Unlike the Android app, a web page can't run in the background. Phones especially pause hidden tabs. On a phone, keep the screen on with this page showing.
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      Open source ·
+      <a href="https://github.com/devanshupathak9/ETAAlert/tree/master/web" target="_blank" rel="noopener noreferrer">Read the code</a> ·
+      <button type="button" class="inline-link" data-open-privacy><span id="footerReqCount">0</span> requests so far, all to Google</button>
+    </p>
+  </footer>
+
+  <!-- ── Alert overlay ───────────────────────────────────────────────── -->
+  <div id="alertOverlay" class="alert-overlay" role="alertdialog" aria-modal="true" aria-labelledby="alertTitle" hidden>
+    <div class="alert-box">
+      <div class="alert-icon" aria-hidden="true">🚗</div>
+      <h2 id="alertTitle">Time to leave now!</h2>
+      <p id="alertBody"></p>
+      <div class="actions column">
+        <a class="btn primary big" id="alertMaps" href="#" target="_blank" rel="noopener noreferrer">Open directions in Google Maps</a>
+        <button type="button" class="btn light big" id="btnDismissAlert">Stop alarm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Privacy & transparency ─────────────────────────────────────── -->
+  <dialog id="privacyDialog" class="dialog" aria-labelledby="privacyTitle">
+    <form method="dialog" class="dialog-head">
+      <h2 id="privacyTitle">Where your key and location go</h2>
+      <button class="icon-btn" aria-label="Close">✕</button>
+    </form>
+    <div class="dialog-body">
+      <ul class="facts-list">
+        <li><strong>No server.</strong> This site is static files. Your browser sends requests straight to Google, never to us or anyone else.</li>
+        <li><strong>Enforced by your browser.</strong> The page's Content-Security-Policy allows connections only to:
+          <ul class="hosts">
+            <li><code>routes.googleapis.com</code>: drive time</li>
+            <li><code>places.googleapis.com</code>: destination search</li>
+            <li><code>maps.googleapis.com</code>: readable address (Geocoding)</li>
+          </ul>
+          You can check it yourself: open DevTools → Network, or view the page source.</li>
+        <li><strong>Stored only in this browser.</strong> <span id="keyWhere"></span> Your location is never stored. It's only sent to Google to calculate the route.</li>
+        <li><strong>No analytics, cookies, trackers, fonts or third-party scripts.</strong></li>
+      </ul>
+
+      <h3>Every request this page has made</h3>
+      <p class="muted small">Logged without your key or query details. This log only exists in this tab.</p>
+      <div class="log-wrap">
+        <table class="log">
+          <thead><tr><th>Time</th><th>API</th><th>Host</th><th>Status</th></tr></thead>
+          <tbody id="logBody"><tr class="empty"><td colspan="4">No requests yet.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <a class="btn" href="https://github.com/devanshupathak9/ETAAlert/blob/master/web/js/google.js" target="_blank" rel="noopener noreferrer">Read the network code</a>
+        <button type="button" class="btn danger" id="btnWipe">Forget my key &amp; all data</button>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript><p class="noscript">ETA Alert needs JavaScript to run.</p></noscript>
+</body>
+</html>

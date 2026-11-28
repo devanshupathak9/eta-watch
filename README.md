@@ -2,6 +2,8 @@
 
 ETA Alert is an Android application that monitors real-time traffic and notifies you at the exact moment it's time to leave for your destination. Instead of repeatedly checking Google Maps, you set a destination, an ETA threshold, and a tracking window — the app does the rest in the background and fires a single push notification when the drive time drops below your target.
 
+> **There's also a web version** in [`web/`](web/). It's a static site with no backend and no dependencies, and it sends your API key only to Google, which the browser enforces through a Content-Security-Policy. See [`web/README.md`](web/README.md) for how to verify that, run it locally, or deploy it to Vercel. It needs **Places API (New)** instead of the classic Places API.
+
 ---
 
 ## How It Works
