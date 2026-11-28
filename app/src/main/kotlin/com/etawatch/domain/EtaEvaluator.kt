@@ -1,4 +1,4 @@
-package com.etaalert.domain
+package com.etawatch.domain
 
 data class EtaResult(
     val etaMinutes: Int,

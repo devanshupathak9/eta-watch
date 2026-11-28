@@ -1,4 +1,4 @@
-package com.etaalert.service
+package com.etawatch.service
 
 import android.content.Context
 import android.content.Intent
@@ -8,7 +8,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.etaalert.data.AppPreferences
+import com.etawatch.data.AppPreferences
 import java.util.concurrent.TimeUnit
 
 class EtaWorker(
@@ -17,13 +17,20 @@ class EtaWorker(
 ) : CoroutineWorker(context, workerParams) {
 
     companion object {
-        private const val WORK_NAME = "eta_heartbeat"
+        // Renamed with the com.etawatch -> com.etawatch package move. WorkManager
+        // stores the worker's class name, so a job enqueued under the old name
+        // can't be instantiated any more, and KEEP would leave it blocking
+        // forever. schedule() and cancel() also clear the legacy name.
+        private const val WORK_NAME = "eta_heartbeat_v2"
+        private const val LEGACY_WORK_NAME = "eta_heartbeat"
 
         fun schedule(context: Context) {
             val request = PeriodicWorkRequestBuilder<EtaWorker>(15, TimeUnit.MINUTES)
                 .build()
 
-            WorkManager.getInstance(context).enqueueUniquePeriodicWork(
+            val workManager = WorkManager.getInstance(context)
+            workManager.cancelUniqueWork(LEGACY_WORK_NAME)
+            workManager.enqueueUniquePeriodicWork(
                 WORK_NAME,
                 ExistingPeriodicWorkPolicy.KEEP,
                 request
@@ -31,7 +38,9 @@ class EtaWorker(
         }
 
         fun cancel(context: Context) {
-            WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+            val workManager = WorkManager.getInstance(context)
+            workManager.cancelUniqueWork(WORK_NAME)
+            workManager.cancelUniqueWork(LEGACY_WORK_NAME)
         }
     }
 

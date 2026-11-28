@@ -1,4 +1,4 @@
-package com.etaalert
+package com.etawatch
 
 import android.content.Intent
 import android.graphics.Color
@@ -12,7 +12,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
-import com.etaalert.data.AppPreferences
+import com.etawatch.data.AppPreferences
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

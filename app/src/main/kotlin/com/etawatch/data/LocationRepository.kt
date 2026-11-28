@@ -1,4 +1,4 @@
-package com.etaalert.data
+package com.etawatch.data
 
 import android.annotation.SuppressLint
 import android.content.Context

@@ -1,10 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ETA Watch mark: a dial whose hand has swept into the green target zone.
+     Same geometry as web/favicon.svg; keep the two in sync. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
     <path
+        android:pathData="M84.83,57.24A31,31 0,1 1,50.76 23.17"
+        android:strokeColor="@color/white"
+        android:strokeWidth="7" />
+    <path
+        android:pathData="M57.24,23.17A31,31 0,0 1,84.83 50.76"
+        android:strokeColor="@color/green"
+        android:strokeWidth="7" />
+    <path
+        android:pathData="M54,54L68.5,39.5"
+        android:strokeColor="@color/white"
+        android:strokeWidth="6"
+        android:strokeLineCap="round" />
+    <path
         android:fillColor="@color/white"
-        android:pathData="M54,20C35.22,20 20,35.22 20,54C20,72.78 35.22,88 54,88C72.78,88 88,72.78 88,54C88,35.22 72.78,20 54,20ZM54,82C38.54,82 26,69.46 26,54C26,38.54 38.54,26 54,26C69.46,26 82,38.54 82,54C82,69.46 69.46,82 54,82ZM56.5,40H51.5V58L67.25,67.15L69.5,63.35L56.5,55.85V40Z" />
+        android:pathData="M54,54m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
 </vector>

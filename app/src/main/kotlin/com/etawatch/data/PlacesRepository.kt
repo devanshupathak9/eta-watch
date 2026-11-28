@@ -1,4 +1,4 @@
-package com.etaalert.data
+package com.etawatch.data
 
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers

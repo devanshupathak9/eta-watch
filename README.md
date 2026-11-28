@@ -79,7 +79,7 @@ Or open the project in Android Studio and press Run.
 
 **Stack:** Kotlin, Foreground Service + WorkManager, FusedLocationProvider, Google Routes / Places / Geocoding APIs, OkHttp + Gson, SharedPreferences, minSdk 26.
 
-Privacy policy: [devanshupathak9.github.io/ETAAlert](https://devanshupathak9.github.io/ETAAlert/)
+Privacy policy: [devanshupathak9.github.io/eta-watch](https://devanshupathak9.github.io/eta-watch/)
 
 ## Web app
 

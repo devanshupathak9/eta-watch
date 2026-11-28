@@ -19,9 +19,13 @@ Gradle wrapper 8.13, AGP 8.11.1, Kotlin 2.0.21, Java/JVM target 17, `compileSdk`
 
 There is no system JDK on this machine (`java` fails), but Android Studio bundles one. Prefix Gradle commands with `JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`. The SDK path comes from the gitignored `local.properties` (`sdk.dir=`).
 
-The product name is **ETA Watch** (renamed from "ETA Alert"). Only user-facing text changed. The internal identifiers stay as they are: package `com.etaalert`, `Theme.ETAAlert`, `rootProject.name`, the wake-lock tag, web storage keys `etaalert.*` (renaming them would wipe users' saved keys), and the GitHub repo/Pages URL `ETAAlert`.
+The product was renamed from "ETA Alert" to **ETA Watch**, and the repo from `ETAAlert` to `eta-watch`. Two old identifiers are kept on purpose:
+- `applicationId` is still `com.etaalert.app`. Play ties the listing to it, so changing it would publish a separate app.
+- The Android SharedPreferences file is still `eta_alert_prefs` (`AppPreferences.PREFS_NAME`). Renaming it would wipe every user's saved API key and session.
 
-`applicationId` is `com.etaalert.app` (Play requires three segments), but `namespace` and the Kotlin package are still `com.etaalert`. Don't "align" them: changing the applicationId makes it a different app on Play.
+Two renames needed migrations: the `EtaWorker` unique work name (WorkManager stores the worker's class name, so the old `eta_heartbeat` job is cancelled) and the web storage keys (`etaalert.*` are moved to `etawatch.*` on load in `web/js/storage.js`). Keep both migrations.
+
+`applicationId` is `com.etaalert.app` (Play requires three segments), but `namespace` and the Kotlin package are `com.etawatch`. Don't "align" them: changing the applicationId makes it a different app on Play.
 
 `targetSdk 36` enforces edge-to-edge with no opt-out. The Activity layout roots use `android:fitsSystemWindows="true"` to keep content off the system bars, so any new Activity layout needs the same.
 
@@ -67,6 +71,7 @@ SetupActivity ──► EtaForegroundService (ACTION_START) + EtaWorker.schedule
 
 A static, dependency-free port: plain ES modules, no build step, deployed to Vercel with Root Directory `web`. It's open source so users can verify their API key isn't leaked, and that trust model is the main constraint:
 
+- The logo mark (a dial whose hand has swept into a green target arc) is drawn twice, in `app/src/main/res/drawable/ic_launcher_foreground.xml` and `web/favicon.svg`, using the same 108-unit geometry. Change both together. The Play PNGs in `docs/store-assets/` are rendered from that geometry.
 - `web/js/google.js` is the **only** file that does network I/O. Any new host must be added to the CSP `connect-src` in **both** `web/index.html` (meta tag) and `web/vercel.json` (header), and to the privacy dialog and `web/README.md`. Never add third-party scripts, fonts, CDNs, analytics or a bundler.
 - Put network or user text into the DOM with `textContent`/`setAttribute`, never `innerHTML`.
 - `web/js/tracker.js` is a DOM-free port of `EtaForegroundService` with the same regression rules (`start()` vs `resume()` ↔ `ACTION_START` vs `ACTION_RESUME`, the three expiry guards, an in-memory-only trend baseline). Its dependencies are injected. Test with `node --test web/tests/*.test.mjs` (Node 22, no install). Pass the glob, because a directory argument fails.
@@ -78,6 +83,6 @@ A static, dependency-free port: plain ES modules, no build step, deployed to Ver
 ## Conventions
 
 - Release builds are signed AABs made in Android Studio (see `docs/PLAY_STORE.md`). Bump `versionCode` for every Play upload. Keystores, `keystore.properties`, `*.aab` and `*.apk` are gitignored and must never be committed.
-- Kotlin sources live under `app/src/main/kotlin/` (not `java/`), package `com.etaalert`.
+- Kotlin sources live under `app/src/main/kotlin/` (not `java/`), package `com.etawatch`.
 - Networking is OkHttp + Gson `JsonParser` with hand-written JSON string bodies; repositories wrap calls in `withContext(Dispatchers.IO)` and swallow exceptions into `null` / `emptyList()`.
 - The "things that will bite you" notes above encode past regressions, not style preferences. Each one describes a bug that shipped; treat them as constraints when changing polling, duration, or trend logic.

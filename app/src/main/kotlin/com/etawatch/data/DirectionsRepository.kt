@@ -1,4 +1,4 @@
-package com.etaalert.data
+package com.etawatch.data
 
 import com.google.gson.JsonParser
 import kotlinx.coroutines.Dispatchers
@@ -10,6 +10,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.util.concurrent.TimeUnit
 
 class InvalidApiKeyException : Exception("API key is invalid or not authorized")
+
 
 class DirectionsRepository {
 

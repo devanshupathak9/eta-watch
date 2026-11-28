@@ -1,4 +1,4 @@
-package com.etaalert.service
+package com.etawatch.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -12,14 +12,14 @@ import android.os.IBinder
 import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.etaalert.R
-import com.etaalert.data.AppPreferences
-import com.etaalert.data.DirectionsRepository
-import com.etaalert.data.InvalidApiKeyException
-import com.etaalert.data.LocationRepository
-import com.etaalert.data.PlacesRepository
-import com.etaalert.domain.EtaEvaluator
-import com.etaalert.ui.StatusActivity
+import com.etawatch.R
+import com.etawatch.data.AppPreferences
+import com.etawatch.data.DirectionsRepository
+import com.etawatch.data.InvalidApiKeyException
+import com.etawatch.data.LocationRepository
+import com.etawatch.data.PlacesRepository
+import com.etawatch.domain.EtaEvaluator
+import com.etawatch.ui.StatusActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -30,11 +30,11 @@ import kotlinx.coroutines.launch
 class EtaForegroundService : Service() {
 
     companion object {
-        const val ACTION_START = "com.etaalert.START"
-        const val ACTION_STOP = "com.etaalert.STOP"
-        const val ACTION_RESUME = "com.etaalert.RESUME"
-        const val ACTION_ETA_UPDATE = "com.etaalert.ETA_UPDATE"
-        const val ACTION_TRACKING_STOPPED = "com.etaalert.TRACKING_STOPPED"
+        const val ACTION_START = "com.etawatch.START"
+        const val ACTION_STOP = "com.etawatch.STOP"
+        const val ACTION_RESUME = "com.etawatch.RESUME"
+        const val ACTION_ETA_UPDATE = "com.etawatch.ETA_UPDATE"
+        const val ACTION_TRACKING_STOPPED = "com.etawatch.TRACKING_STOPPED"
         const val EXTRA_ETA_MINUTES = "eta_minutes"
         const val EXTRA_POLL_COUNT = "poll_count"
         const val EXTRA_PREV_ETA = "prev_eta"
@@ -340,7 +340,7 @@ class EtaForegroundService : Service() {
     }
 
     private fun fireInvalidApiKeyNotification() {
-        val apiKeyIntent = Intent(this, com.etaalert.ApiKeyActivity::class.java).apply {
+        val apiKeyIntent = Intent(this, com.etawatch.ApiKeyActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         val pendingIntent = PendingIntent.getActivity(
@@ -365,7 +365,7 @@ class EtaForegroundService : Service() {
         val powerManager = getSystemService(POWER_SERVICE) as PowerManager
         wakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,
-            "ETAAlert:TrackingWakeLock"
+            "ETAWatch:TrackingWakeLock"
         ).apply {
             acquire(3 * 60 * 60 * 1000L)
         }

@@ -1,13 +1,13 @@
 // Everything this app persists, in one place. All of it stays in this browser.
 //
-//   etaalert.apiKey   your key: sessionStorage (cleared when the tab closes) by
+//   etawatch.apiKey   your key: sessionStorage (cleared when the tab closes) by
 //                     default, or localStorage if you tick "Remember".
-//   etaalert.session  the active tracking session, so a reload resumes it.
-//   etaalert.prefs    last-used threshold and duration.
+//   etawatch.session  the active tracking session, so a reload resumes it.
+//   etawatch.prefs    last-used threshold and duration.
 
-const API_KEY = 'etaalert.apiKey';
-const SESSION = 'etaalert.session';
-const PREFS = 'etaalert.prefs';
+const API_KEY = 'etawatch.apiKey';
+const SESSION = 'etawatch.session';
+const PREFS = 'etawatch.prefs';
 
 function safe(fn, fallback = null) {
   try {
@@ -15,6 +15,24 @@ function safe(fn, fallback = null) {
   } catch {
     return fallback; // storage disabled (private mode, blocked cookies, quota)
   }
+}
+
+// The app was called ETA Alert and used `etaalert.*` keys. Move anything saved
+// under the old names once, so a returning user keeps their key and session.
+// Nothing is ever written under the old names again.
+const LEGACY_PREFIX = 'etaalert.';
+for (const store of ['localStorage', 'sessionStorage']) {
+  safe(() => {
+    const s = globalThis[store];
+    for (const name of [API_KEY, SESSION, PREFS]) {
+      const old = LEGACY_PREFIX + name.slice(name.indexOf('.') + 1);
+      const value = s.getItem(old);
+      if (value !== null) {
+        if (s.getItem(name) === null) s.setItem(name, value);
+        s.removeItem(old);
+      }
+    }
+  });
 }
 
 export const keyStore = {

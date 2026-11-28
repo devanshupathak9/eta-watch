@@ -16,12 +16,12 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.ETAAlert">
+        android:theme="@style/Theme.ETAWatch">
 
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.ETAAlert.NoActionBar">
+            android:theme="@style/Theme.ETAWatch.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -31,17 +31,17 @@
         <activity
             android:name=".SetupActivity"
             android:exported="false"
-            android:theme="@style/Theme.ETAAlert.NoActionBar" />
+            android:theme="@style/Theme.ETAWatch.NoActionBar" />
 
         <activity
             android:name=".ApiKeyActivity"
             android:exported="false"
-            android:theme="@style/Theme.ETAAlert.NoActionBar" />
+            android:theme="@style/Theme.ETAWatch.NoActionBar" />
 
         <activity
             android:name=".ui.StatusActivity"
             android:exported="false"
-            android:theme="@style/Theme.ETAAlert.NoActionBar" />
+            android:theme="@style/Theme.ETAWatch.NoActionBar" />
 
         <service
             android:name=".service.EtaForegroundService"

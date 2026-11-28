@@ -1,4 +1,4 @@
-package com.etaalert.ui
+package com.etawatch.ui
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -11,11 +11,11 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.etaalert.R
-import com.etaalert.SetupActivity
-import com.etaalert.data.AppPreferences
-import com.etaalert.service.EtaForegroundService
-import com.etaalert.service.EtaWorker
+import com.etawatch.R
+import com.etawatch.SetupActivity
+import com.etawatch.data.AppPreferences
+import com.etawatch.service.EtaForegroundService
+import com.etawatch.service.EtaWorker
 
 class StatusActivity : AppCompatActivity() {
 

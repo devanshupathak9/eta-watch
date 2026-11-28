@@ -16,7 +16,7 @@ still need doing by hand: turning on GitHub Pages, and making the graphics.
 5. Your privacy policy URL is:
 
    ```
-   https://devanshupathak9.github.io/ETAAlert/
+   https://devanshupathak9.github.io/eta-watch/
    ```
 
    Open it and confirm it loads before continuing. Play Console rejects a URL that 404s.
@@ -175,8 +175,8 @@ Google's free monthly Maps credit comfortably covers normal personal use.
 ### Contact details
 
 - **Email:** your email address
-- **Website:** `https://github.com/devanshupathak9/ETAAlert`
-- **Privacy policy:** `https://devanshupathak9.github.io/ETAAlert/`
+- **Website:** `https://github.com/devanshupathak9/eta-watch`
+- **Privacy policy:** `https://devanshupathak9.github.io/eta-watch/`
 
 ---
 

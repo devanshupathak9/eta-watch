@@ -1,4 +1,4 @@
-package com.etaalert
+package com.etawatch
 
 import android.Manifest
 import android.content.Context
@@ -20,12 +20,12 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import com.etaalert.data.AppPreferences
-import com.etaalert.data.LocationRepository
-import com.etaalert.data.PlacesRepository
-import com.etaalert.service.EtaForegroundService
-import com.etaalert.service.EtaWorker
-import com.etaalert.ui.StatusActivity
+import com.etawatch.data.AppPreferences
+import com.etawatch.data.LocationRepository
+import com.etawatch.data.PlacesRepository
+import com.etawatch.service.EtaForegroundService
+import com.etawatch.service.EtaWorker
+import com.etawatch.ui.StatusActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Dispatchers

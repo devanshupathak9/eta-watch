@@ -1,10 +1,10 @@
-package com.etaalert
+package com.etawatch
 
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import com.etaalert.data.AppPreferences
-import com.etaalert.ui.StatusActivity
+import com.etawatch.data.AppPreferences
+import com.etawatch.ui.StatusActivity
 
 class MainActivity : AppCompatActivity() {
 

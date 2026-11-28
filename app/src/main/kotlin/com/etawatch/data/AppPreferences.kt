@@ -1,4 +1,4 @@
-package com.etaalert.data
+package com.etawatch.data
 
 import android.content.Context
 import android.content.SharedPreferences
