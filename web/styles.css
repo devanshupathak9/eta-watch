@@ -599,3 +599,12 @@ input:focus-visible { outline: none; }
 
 .danger-text { align-self: center; color: var(--bad); }
 .danger-text:hover { color: var(--bad); background: var(--bad-soft); }
+
+/* ── Cost info ──────────────────────────────────────────── */
+
+.cost-note summary { cursor: pointer; font-weight: 600; }
+.cost-note p { margin: 0.6rem 0 0; font-size: 0.92rem; }
+.limits { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 0 0 0.75rem; }
+.limits th, .limits td { text-align: right; padding: 0.45rem 0 0.45rem 0.6rem; border-bottom: 1px solid var(--border); }
+.limits th:first-child, .limits td:first-child { text-align: left; padding-left: 0; }
+.help ul { padding-left: 1.25rem; margin: 0.6rem 0 0; font-size: 0.92rem; }

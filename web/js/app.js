@@ -415,6 +415,7 @@ $('btnThreshPlus').addEventListener('click', () => nudgeThreshold(1));
 
 $('btnTestAlarm').addEventListener('click', () => testAlarm());
 $('keyStatus').addEventListener('click', () => openKeyView());
+for (const b of document.querySelectorAll('[data-open-key]')) b.addEventListener('click', () => openKeyView());
 
 /** Fill the form with the last-used settings. Only at page load, so a trip
  *  the user is typing survives a detour through the key screen. */

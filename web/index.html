@@ -54,6 +54,13 @@
         <span class="key-action" id="keyStatusAction">Add key</span>
       </button>
 
+      <details class="card cost-note">
+        <summary>Will this cost me money?</summary>
+        <p>Normally not for personal use. Google gives free requests every month, and a 1-hour watch uses about 20 of them.</p>
+        <p>The free limit for live drive time covers about <strong>250 hours of watching a month</strong>, or about 1,750 hours on India billing.</p>
+        <p class="muted small">Google asks for a billing account and charges it if you go over. <button type="button" class="inline-link" data-open-key>See limits and how to cap them</button></p>
+      </details>
+
       <div class="card">
         <h2>Plan your trip</h2>
         <form id="setupForm" class="stack" novalidate>
@@ -180,14 +187,41 @@
       </div>
 
       <div class="card">
+        <h2>What it costs</h2>
+        <p>You pay Google nothing while you stay inside the monthly free limits. Each limit is shared by every project on your billing account.</p>
+        <table class="limits">
+          <thead><tr><th>Free each month</th><th>Global</th><th>India billing</th></tr></thead>
+          <tbody>
+            <tr><td>Drive-time checks <span class="muted">(Routes Pro)</span></td><td>5,000</td><td>35,000</td></tr>
+            <tr><td>Search suggestions <span class="muted">(Autocomplete)</span></td><td>10,000</td><td>70,000</td></tr>
+            <tr><td>Address lookups <span class="muted">(Geocoding)</span></td><td>10,000</td><td>70,000</td></tr>
+          </tbody>
+        </table>
+        <p class="small">A check runs every 3 minutes, so <strong>1 hour of watching is about 20 checks</strong>. Verifying a key uses one too.</p>
+        <p class="muted small">Limits as of November 2026. Google can change them: <a href="https://developers.google.com/maps/billing-and-pricing/pricing" target="_blank" rel="noopener noreferrer">global prices</a> · <a href="https://developers.google.com/maps/billing-and-pricing/pricing-india" target="_blank" rel="noopener noreferrer">India prices</a>.</p>
+      </div>
+
+      <div class="card">
         <h2>How to create your key <span class="muted small">(about 10 minutes)</span></h2>
         <ol class="steps compact">
           <li><span class="step-n">1</span><div>Open the <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener noreferrer">Google Cloud console</a> and create a project.</div></li>
           <li><span class="step-n">2</span><div>Attach a billing account. Google requires one even for the free tier.</div></li>
           <li><span class="step-n">3</span><div>Enable <a href="https://console.cloud.google.com/apis/library/routes.googleapis.com" target="_blank" rel="noopener noreferrer">Routes API</a> and <a href="https://console.cloud.google.com/apis/library/places.googleapis.com" target="_blank" rel="noopener noreferrer">Places API (New)</a>. <a href="https://console.cloud.google.com/apis/library/geocoding-backend.googleapis.com" target="_blank" rel="noopener noreferrer">Geocoding API</a> is optional.</div></li>
           <li><span class="step-n">4</span><div>Go to <strong>Credentials → Create credentials → API key</strong> and copy the key.</div></li>
-          <li><span class="step-n">5</span><div><strong>Lock it down:</strong> under <em>Application restrictions → Websites</em>, add this site's address, and limit <em>API restrictions</em> to the APIs above. The key then won't work on any other site.</div></li>
+          <li><span class="step-n">5</span><div><strong>Lock it down:</strong> under <em>Application restrictions → Websites</em>, add <code>https://eta-watch.vercel.app/*</code>, and limit <em>API restrictions</em> to the APIs above. The key then won't work on any other site.</div></li>
+          <li><span class="step-n">6</span><div><strong>Cap your usage:</strong> open <a href="https://console.cloud.google.com/google/maps-apis/quotas" target="_blank" rel="noopener noreferrer">Quotas</a>, pick each API and lower its request limit. A daily limit of 150 Routes requests, where offered, stays under 5,000 a month. Requests stop at the cap.</div></li>
+          <li><span class="step-n">7</span><div>Add a <a href="https://console.cloud.google.com/billing/budgets" target="_blank" rel="noopener noreferrer">budget alert</a>. It emails you, but <strong>does not stop charges</strong>.</div></li>
+          <li><span class="step-n">8</span><div>Paste the key above and press <strong>Verify &amp; continue</strong>.</div></li>
         </ol>
+        <details class="help">
+          <summary>Verification failed?</summary>
+          <ul>
+            <li>Check that billing is attached to the same project as the key.</li>
+            <li>Check that each required API is enabled and allowed under <em>API restrictions</em>. Enable <em>Places API (New)</em>, not the older Places API.</li>
+            <li>Check that the website restriction matches this site's address.</li>
+            <li>New keys and changes can take a few minutes to apply. Try again.</li>
+          </ul>
+        </details>
         <p class="muted small note">The web version needs <strong>Places API (New)</strong>, because browsers can't call the classic Places API the Android app uses. A website-restricted key won't work in the Android app, so use a separate key for each.</p>
       </div>
     </section>
