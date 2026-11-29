@@ -1,5 +1,7 @@
 # ETA Watch
 
+**[Try the web app → eta-watch.vercel.app](https://eta-watch.vercel.app)**
+
 **Know exactly when to leave.** Choose a destination and the drive time you're waiting for. ETA Watch checks live traffic every 3 minutes and alerts you **once**, the moment the drive drops to your target.
 
 ![ETA Watch](docs/store-assets/play_feature_1024x500.png)
@@ -97,3 +99,7 @@ node --test web/tests/*.test.mjs       # unit tests, nothing to install
 ## Contributing
 
 Issues and pull requests are welcome. Before you change the polling, expiry or trend logic, read [`CLAUDE.md`](CLAUDE.md): its "Things that will bite you" section lists bugs that already shipped once. For the web app, keep the trust model intact. Network code goes only in `web/js/google.js`, and no third-party scripts are allowed.
+
+## License
+
+[MIT](LICENSE)
