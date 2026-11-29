@@ -65,7 +65,8 @@ index.html ── js/app.js        UI: views, autocomplete, alarm overlay, priva
                  ├── js/tracker.js    polling engine (no DOM, unit-tested)
                  ├── js/evaluator.js  pure rules: threshold, expiry, trend, projection
                  ├── js/google.js     ← the only network code
-                 ├── js/storage.js    the only storage code
+                 ├── js/storage.js    storage code
+                 ├── js/theme.js      reads the saved light/dark choice before first paint
                  └── js/alarm.js      Web Audio alarm (synthesised, no audio files)
 ```
 

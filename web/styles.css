@@ -13,13 +13,17 @@
   --warn-soft: #fff3df;
   --bad: #c62828;
   --bad-soft: #fdeaea;
+  --action: #2e7d32;
+  --action-strong: #1b5e20;
+  --on-action: #fff;
   --radius: 16px;
   --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 4px 16px rgb(16 24 40 / 6%);
   color-scheme: light dark;
 }
 
+/* Dark: follows the system unless the header toggle chose a theme. Keep the two blocks identical. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --primary: #64a8f0;
     --primary-strong: #8cc0f6;
     --primary-soft: #16263a;
@@ -35,8 +39,34 @@
     --bad: #ef5350;
     --bad-soft: #2d1717;
     --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
+    --action: #66bb6a;
+    --action-strong: #81c784;
+    --on-action: #0b1520;
+    color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --primary: #64a8f0;
+  --primary-strong: #8cc0f6;
+  --primary-soft: #16263a;
+  --bg: #0f1318;
+  --surface: #171c23;
+  --text: #e7ebf0;
+  --muted: #93a0b0;
+  --border: #2a323d;
+  --good: #66bb6a;
+  --good-soft: #15261a;
+  --warn: #ffb74d;
+  --warn-soft: #2b2113;
+  --bad: #ef5350;
+  --bad-soft: #2d1717;
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 16px rgb(0 0 0 / 25%);
+  --action: #66bb6a;
+  --action-strong: #81c784;
+  --on-action: #0b1520;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -168,9 +198,8 @@ input:focus-visible { border-color: var(--primary); box-shadow: 0 0 0 3px var(--
 .btn:hover { border-color: var(--muted); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.6; cursor: progress; }
-.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-.btn.primary:hover { background: var(--primary-strong); border-color: var(--primary-strong); }
-@media (prefers-color-scheme: dark) { .btn.primary { color: #0b1520; } }
+.btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
+.btn.primary:hover { background: var(--action-strong); border-color: var(--action-strong); }
 .btn.danger { color: var(--bad); }
 .btn.danger:hover { border-color: var(--bad); background: var(--bad-soft); }
 .btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
@@ -501,8 +530,7 @@ input:focus-visible { outline: none; }
   border-radius: 999px;
   background: var(--primary-soft);
 }
-.key-status.missing .key-action { color: #fff; background: var(--primary); }
-@media (prefers-color-scheme: dark) { .key-status.missing .key-action { color: #0b1520; } }
+.key-status.missing .key-action { color: var(--on-action); background: var(--action); }
 
 .key-icon {
   flex: none;
@@ -608,3 +636,13 @@ input:focus-visible { outline: none; }
 .limits th, .limits td { text-align: right; padding: 0.45rem 0 0.45rem 0.6rem; border-bottom: 1px solid var(--border); }
 .limits th:first-child, .limits td:first-child { text-align: left; padding-left: 0; }
 .help ul { padding-left: 1.25rem; margin: 0.6rem 0 0; font-size: 0.92rem; }
+
+/* ── Theme toggle: show the icon of the theme you would switch to ── */
+
+.icon-sun { display: none; }
+:root[data-theme="dark"] .icon-sun { display: block; }
+:root[data-theme="dark"] .icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .icon-sun { display: block; }
+  :root:not([data-theme="light"]) .icon-moon { display: none; }
+}

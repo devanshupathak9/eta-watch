@@ -4,7 +4,7 @@
 
 import * as google from './google.js';
 import { Tracker } from './tracker.js';
-import { keyStore, sessionStore, prefsStore, wipeEverything } from './storage.js';
+import { keyStore, sessionStore, prefsStore, themeStore, wipeEverything } from './storage.js';
 import { trend, projectThresholdCrossing } from './evaluator.js';
 import { unlockAudio, startAlarm, stopAlarm, testAlarm } from './alarm.js';
 
@@ -60,6 +60,16 @@ function show(name) {
   for (const [k, v] of Object.entries(views)) v.hidden = k !== name;
   window.scrollTo({ top: 0 });
 }
+
+// ── Theme ────────────────────────────────────────────────────────────────────
+
+$('btnTheme').addEventListener('click', () => {
+  const root = document.documentElement;
+  const current = root.dataset.theme
+    ?? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  root.dataset.theme = current === 'dark' ? 'light' : 'dark';
+  themeStore.save(root.dataset.theme);
+});
 
 // ── Geolocation ──────────────────────────────────────────────────────────────
 
@@ -875,6 +885,7 @@ $('btnWipe').addEventListener('click', () => {
   if (tracker.active) tracker.stop('user');
   dismissAlert();
   wipeEverything();
+  delete document.documentElement.dataset.theme;
   lastGeocoded = null;
   destSearch.set(null);
   originSearch.set(null);

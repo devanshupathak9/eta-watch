@@ -4,10 +4,12 @@
 //                     default, or localStorage if you tick "Remember".
 //   etawatch.session  the active tracking session, so a reload resumes it.
 //   etawatch.prefs    last-used threshold and duration.
+//   etawatch.theme    light or dark, once chosen (theme.js reads it at load).
 
 const API_KEY = 'etawatch.apiKey';
 const SESSION = 'etawatch.session';
 const PREFS = 'etawatch.prefs';
+const THEME = 'etawatch.theme';
 
 function safe(fn, fallback = null) {
   try {
@@ -88,7 +90,17 @@ export const prefsStore = {
   },
 };
 
+export const themeStore = {
+  save(theme) {
+    safe(() => localStorage.setItem(THEME, theme));
+  },
+  clear() {
+    safe(() => localStorage.removeItem(THEME));
+  },
+};
+
 export function wipeEverything() {
+  themeStore.clear();
   keyStore.clear();
   sessionStore.clear();
   safe(() => localStorage.removeItem(PREFS));
