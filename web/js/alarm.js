@@ -79,6 +79,26 @@ export function isRinging() {
   return current !== null;
 }
 
+/** One soft two-note chime for heads-ups. Much quieter and shorter than the alarm. */
+export function playChime() {
+  if (!ctx) return; // never unlocked by a gesture, so it couldn't be heard anyway
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  const t0 = ctx.currentTime + 0.05;
+  for (const [offset, freq] of [[0, 660], [0.18, 880]]) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, t0 + offset);
+    gain.gain.setValueAtTime(0, t0 + offset);
+    gain.gain.linearRampToValueAtTime(0.18, t0 + offset + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0 + offset + 0.6);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t0 + offset);
+    osc.stop(t0 + offset + 0.65);
+  }
+  if (navigator.vibrate) navigator.vibrate(200);
+}
+
 /** A short sample so the user can check their volume before starting. */
 export function testAlarm() {
   unlockAudio();

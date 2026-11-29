@@ -134,7 +134,7 @@
         <ol class="steps">
           <li><span class="step-n">1</span><div><strong>Set your trip</strong><p>Choose where you're going and the drive time you're waiting for.</p></div></li>
           <li><span class="step-n">2</span><div><strong>It watches traffic</strong><p>Every 3 minutes it asks Google for the live, traffic-aware drive time.</p></div></li>
-          <li><span class="step-n">3</span><div><strong>One alarm, then it stops</strong><p>When the drive time hits your target, an alarm tells you to leave. Nothing more.</p></div></li>
+          <li><span class="step-n">3</span><div><strong>One alarm, then it stops</strong><p>When the drive time hits your target, an alarm tells you to leave. If it only gets close, you get one soft chime, and a summary when time runs out.</p></div></li>
         </ol>
       </section>
 
@@ -253,6 +253,7 @@
         <strong>Alarm sound is off.</strong> Browsers mute pages after a reload until you interact. Tap anywhere on this page to turn it back on.
       </div>
       <div id="tStatus" class="banner" role="status" hidden></div>
+      <div id="tNear" class="banner success" role="status" hidden></div>
 
       <div class="card">
         <dl class="facts">
@@ -260,6 +261,7 @@
           <div><dt>Next check</dt><dd id="tNext">—</dd></div>
           <div><dt>Stops checking in</dt><dd id="tRemaining">—</dd></div>
           <div><dt>Checks so far</dt><dd id="tPolls">0</dd></div>
+          <div><dt>Best so far</dt><dd id="tBest">—</dd></div>
         </dl>
         <div class="actions">
           <button type="button" class="btn" id="btnCheckNow">Check now</button>

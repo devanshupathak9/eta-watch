@@ -72,6 +72,7 @@ index.html ── js/app.js        UI: views, autocomplete, alarm overlay, priva
 
 - Checks every **3 minutes**, and immediately on Start.
 - Alarm at **ETA ≤ threshold**: a looping synthesised tone, vibration on phones, a system notification if allowed, a full-screen red overlay, a flashing tab title, and a one-tap *Open directions in Google Maps* link.
+- **Near misses.** The first time the ETA is above the target but within 10% of it (clamped to 2–5 minutes), one soft chime and an *Almost there* message; tracking continues. When the window ends without a hit, a chime and a summary with the best ETA, its time and the last check. A reload never repeats the heads-up.
 - **Time-boxed.** Tracking stops when the window you picked ends, even if checks are failing.
 - **Reload-safe.** The session is saved, so a reload continues it with the *original* end time. A reload never extends the window.
 - **Smart extras:** traffic delay compared with free-flow time, a drive-time chart for the session, an estimated time when you'll hit your target, a "Check now" button, a screen wake lock, and a "From" field that can be any address, not just your current location.

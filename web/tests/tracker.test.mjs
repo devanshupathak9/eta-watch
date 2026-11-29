@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Tracker } from '../js/tracker.js';
-import { toMinutes, projectThresholdCrossing, trend } from '../js/evaluator.js';
+import { toMinutes, projectThresholdCrossing, trend, closeMargin, isClose } from '../js/evaluator.js';
 
 const MIN = 60_000;
 
@@ -190,4 +190,49 @@ test('projection only when the ETA is falling', () => {
   assert.equal(projectThresholdCrossing([{ at: t(0), eta: 30 }, { at: t(3), eta: 30 }, { at: t(6), eta: 31 }], 20), null);
   const p = projectThresholdCrossing([{ at: t(0), eta: 30 }, { at: t(3), eta: 28 }, { at: t(6), eta: 26 }], 20);
   assert.equal(Math.round(p / MIN), 15);
+});
+
+const nears = (events) => events.filter((e) => e.type === 'near');
+
+test('close margin is 10% of the target, kept within 2 to 5 minutes', () => {
+  assert.deepEqual([5, 15, 30, 60, 200].map(closeMargin), [2, 2, 3, 5, 5]);
+  assert.equal(isClose(33, 30), true);
+  assert.equal(isClose(34, 30), false);
+  assert.equal(isClose(30, 30), false, 'at the target is an alarm, not a heads-up');
+});
+
+test('near miss: one heads-up only, and the best ETA survives to expiry', async () => {
+  const h = harness({ routes: [30, 22, 21, 26, 22] });
+  h.tracker.start(startArgs({ durationMinutes: 15 }));
+  await flush();
+  await h.advance(20 * MIN);
+  assert.equal(nears(h.events).length, 1);
+  assert.equal(nears(h.events)[0].etaMinutes, 22);
+  const s = stopped(h.events);
+  assert.equal(s.reason, 'expired');
+  assert.equal(s.session.bestEta, 21);
+  assert.equal(s.session.bestEtaAt - s.session.startedAt, 6 * MIN);
+});
+
+test('dropping straight to the target alarms without a heads-up', async () => {
+  const h = harness({ routes: [30, 19] });
+  h.tracker.start(startArgs());
+  await flush();
+  await h.advance(3 * MIN);
+  assert.equal(nears(h.events).length, 0);
+  assert.equal(stopped(h.events).reason, 'alert');
+});
+
+test('a reload does not repeat the heads-up or lose the best ETA', async () => {
+  const h = harness({ routes: [21] });
+  h.tracker.start(startArgs({ durationMinutes: 60 }));
+  await flush();
+  const saved = h.store.saved;
+  assert.equal(saved.nearNotified, true);
+
+  const h2 = harness({ routes: [22], now: saved.lastPollAt + 4 * MIN });
+  h2.tracker.resume(saved);
+  await flush();
+  assert.equal(nears(h2.events).length, 0);
+  assert.equal(h2.store.saved.bestEta, 21);
 });

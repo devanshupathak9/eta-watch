@@ -22,6 +22,16 @@ export function evaluate({ etaMinutes, thresholdMinutes, session, now }) {
   };
 }
 
+/** How far above the target still counts as "almost there": 10%, kept within 2 to 5 minutes. */
+export function closeMargin(thresholdMinutes) {
+  return Math.min(5, Math.max(2, Math.round(thresholdMinutes * 0.1)));
+}
+
+/** Above the target (so no alarm) but near enough to be worth a heads-up. */
+export function isClose(etaMinutes, thresholdMinutes) {
+  return etaMinutes > thresholdMinutes && etaMinutes <= thresholdMinutes + closeMargin(thresholdMinutes);
+}
+
 /** Change since the previous poll of this page's session, or null if there isn't one. */
 export function trend(prevEta, eta) {
   if (prevEta == null || prevEta < 0) return null;

@@ -19,7 +19,7 @@ Stop refreshing Google Maps to see whether the traffic has cleared. Leave work w
 
 ## Why it's different
 
-- **One alert, then it stops.** You get a single alert when it's time to go, not a stream of notifications.
+- **One alert, then it stops.** You get a single alarm when it's time to go, not a stream of notifications. The web app adds at most one quiet heads-up if the drive time only gets close.
 - **Time-boxed.** You pick how long to watch, from 15 minutes to 2 hours, and it shuts itself off when the time is up.
 - **Your key, your data.** There's no backend, no account, no analytics and no ads. You bring your own Google Maps API key, and every request goes straight from your device to Google.
 - **Open source, so you can check.** The web app's Content-Security-Policy only lets the browser talk to Google's hosts, and the page lists every request it has made. [How to verify it yourself →](web/README.md#your-api-key-what-happens-to-it-and-how-to-check)
@@ -30,7 +30,13 @@ Stop refreshing Google Maps to see whether the traffic has cleared. Leave work w
 1. Enter a destination, a target drive time (e.g. "alert me under 18 min"), and how long to watch.
 2. ETA Watch asks Google's Routes API for the live, traffic-aware drive time from where you are. It checks right away, then every **3 minutes**.
 3. When the drive time is at or below your target, it alerts you and stops.
-4. If the watch window ends first, it stops quietly.
+4. If the watch window ends first, tracking stops. The Android app stops quietly.
+
+**Near misses (web app).** If the drive time never reaches your target but comes close, you still hear about it:
+
+- **Almost there:** one soft chime the first time the drive time is within 10% of your target (at least 2 and at most 5 minutes). Tracking continues.
+- **Time is up:** a chime and a summary with the best drive time seen, when it happened and the last check.
+- **Best so far** is shown on the tracking screen.
 
 ---
 

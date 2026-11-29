@@ -12,7 +12,7 @@
 //  3. The trend baseline (prevEta) is in memory only. A reload or new session
 //     starts with no trend, so it never compares against an old destination.
 
-import { evaluate, expiresAt, isExpired, toMinutes } from './evaluator.js';
+import { evaluate, expiresAt, isClose, isExpired, toMinutes } from './evaluator.js';
 
 export const POLL_INTERVAL_MS = 3 * 60 * 1000;
 
@@ -61,6 +61,10 @@ export class Tracker {
       pollCount: 0,
       lastEta: -1,
       lastPollAt: null,
+      // Saved with the session, so a reload keeps the best ETA and never repeats the heads-up.
+      bestEta: -1,
+      bestEtaAt: null,
+      nearNotified: false,
     };
     this.deps.store.save(this.session);
     this.run({ pollImmediately: true });
@@ -252,6 +256,10 @@ export class Tracker {
     this.prevEta = etaMinutes;
     this.history.push({ at: now, eta: etaMinutes });
     s.lastEta = etaMinutes;
+    if (!(s.bestEta >= 0) || etaMinutes < s.bestEta) { // also covers sessions saved without it
+      s.bestEta = etaMinutes;
+      s.bestEtaAt = now;
+    }
     this.deps.store.save(s);
 
     this.emit('poll', {
@@ -271,6 +279,11 @@ export class Tracker {
       this.stop('alert');
     } else if (result.trackingExpired) {
       this.stop('expired');
+    } else if (!s.nearNotified && isClose(etaMinutes, s.thresholdMinutes)) {
+      // At most one heads-up per session. Tracking carries on.
+      s.nearNotified = true;
+      this.deps.store.save(s);
+      this.emit('near', { etaMinutes, prevEta, thresholdMinutes: s.thresholdMinutes, at: now, session: this.snapshot() });
     }
   }
 }

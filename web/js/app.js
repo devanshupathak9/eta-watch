@@ -6,7 +6,7 @@ import * as google from './google.js';
 import { Tracker } from './tracker.js';
 import { keyStore, sessionStore, prefsStore, themeStore, wipeEverything } from './storage.js';
 import { trend, projectThresholdCrossing } from './evaluator.js';
-import { unlockAudio, startAlarm, stopAlarm, testAlarm } from './alarm.js';
+import { unlockAudio, startAlarm, stopAlarm, testAlarm, playChime } from './alarm.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -657,6 +657,8 @@ function enterTracking(session, { resumed }) {
   renderEta(session.lastEta, session.thresholdMinutes);
   renderTrend(-1, session.lastEta); // no trend until this page has made two checks
   setStatus(null);
+  renderBest(session);
+  showNear(null);
 
   if (session.origin.type === 'current') {
     $('tFrom').textContent = lastGeocoded?.label ?? 'Your current location';
@@ -762,6 +764,35 @@ function dismissAlert() {
 $('btnDismissAlert').addEventListener('click', dismissAlert);
 $('alertMaps').addEventListener('click', () => stopAlarm());
 
+// ── Heads-ups (quieter than the alarm) ───────────────────────────────────────
+
+function headsUp(title, body) {
+  playChime();
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification(title, { body, tag: 'eta-heads-up', icon: 'favicon.svg' });
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+    } catch { /* some mobile browsers only allow notifications from a service worker */ }
+  }
+}
+
+function renderBest(session) {
+  $('tBest').textContent = session.bestEta >= 0 ? `${session.bestEta} min at ${fmtClock(session.bestEtaAt)}` : '—';
+}
+
+function showNear(text) {
+  $('tNear').textContent = text ?? '';
+  $('tNear').hidden = !text;
+}
+
+function missedSummary(s) {
+  if (!(s?.bestEta >= 0)) return `Tracking stopped: no drive time was received within your time window.`;
+  return `Didn't reach ${s.thresholdMinutes} min. Best was ${s.bestEta} min at ${fmtClock(s.bestEtaAt)}; the last check was ${s.lastEta} min.`;
+}
+
 // ── Tracker wiring ───────────────────────────────────────────────────────────
 
 const tracker = new Tracker({
@@ -795,6 +826,7 @@ const tracker = new Tracker({
         renderTrend(p.prevEta, p.etaMinutes);
         renderSpark(p.history, s.thresholdMinutes);
         $('tPolls').textContent = String(p.pollCount);
+        renderBest(s);
         const bits = [];
         if (p.staticMinutes != null) {
           const delay = p.etaMinutes - p.staticMinutes;
@@ -811,6 +843,14 @@ const tracker = new Tracker({
         }
         break;
       }
+      case 'near': {
+        const d = trend(p.prevEta, p.etaMinutes);
+        const way = d == null || d === 0 ? '' : d < 0 ? ', and falling' : ', and rising';
+        const text = `Almost there: ${p.etaMinutes} min at ${fmtClock(p.at)}${way}. Your target is ${p.thresholdMinutes} min.`;
+        showNear(`${text} Still watching.`);
+        headsUp('Almost there', text);
+        break;
+      }
       case 'alert':
         fireAlert(p);
         break;
@@ -823,8 +863,10 @@ const tracker = new Tracker({
         }
         if (s) destSearch.set(s.destination);
         if (p.reason === 'expired') {
-          const last = s?.lastEta >= 0 ? ` The last check was ${s.lastEta} min.` : '';
-          openSetupView({ notice: { kind: 'info', text: p.message ?? `Tracking stopped: the drive time didn't drop to ${s?.thresholdMinutes} min within your time window.${last}` } });
+          // p.message is only set when the window ended while the page was closed.
+          const summary = missedSummary(s);
+          openSetupView({ notice: { kind: 'info', text: p.message ? `${p.message} ${summary}` : summary } });
+          if (!p.message) headsUp('Time is up', summary);
         } else if (p.reason === 'alert') {
           openSetupView({ notice: { kind: 'success', text: `Alarm fired at ${fmtClock(Date.now())}. Have a good drive!` } });
         } else {
