@@ -162,9 +162,9 @@ SETUP NOTE — PLEASE READ
 
 ETA Watch uses your own Google Maps API key rather than the developer's, which
 is why the app is free and collects nothing. Before first use you'll need to
-create a key at console.cloud.google.com and enable the Routes API, Places API,
-and Geocoding API on it. The app walks you through this on the first screen.
-Google's free monthly Maps credit comfortably covers normal personal use.
+create a key at console.cloud.google.com and enable the Routes API, Places API
+(New), and Geocoding API on it. The app walks you through this on the first screen.
+Google's monthly free usage normally covers personal use.
 ```
 
 ### App category

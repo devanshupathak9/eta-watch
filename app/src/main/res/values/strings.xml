@@ -7,7 +7,7 @@
     <string name="api_key_title">Google Maps API Key</string>
     <string name="api_key_description">Your key is stored locally on this device only and never shared.</string>
     <string name="api_key_instructions_title">How to create your API key:</string>
-    <string name="api_key_instructions">1. Go to console.cloud.google.com\n2. Create or select a project\n3. Link a billing account to the project\n4. Enable: Routes API, Places API, Geocoding API\n5. Go to Credentials → Create Credentials → API Key\n6. Copy the key and paste it below</string>
+    <string name="api_key_instructions">1. Go to console.cloud.google.com\n2. Create or select a project\n3. Link a billing account to the project\n4. Enable: Routes API, Places API (New), Geocoding API\n5. Go to Credentials → Create Credentials → API Key\n6. Copy the key and paste it below</string>
     <string name="api_key_status_valid">✓ API key verified successfully!</string>
     <string name="api_key_status_invalid">✗ Invalid or expired key. Check your Cloud Console.</string>
     <string name="hint_api_key">Paste your API key here</string>

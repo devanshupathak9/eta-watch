@@ -142,8 +142,7 @@ export async function computeRoute({ apiKey, origin, destination }) {
 }
 
 // ── Places API (New) ─────────────────────────────────────────────────────────
-// The classic Places autocomplete endpoint the Android app uses does not allow
-// browser (CORS) requests, so the web version uses Places API (New).
+// The classic autocomplete endpoint does not allow browser (CORS) requests.
 
 export async function autocomplete({ apiKey, input, sessionToken, near }) {
   const body = { input, sessionToken };

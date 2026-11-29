@@ -10,7 +10,7 @@ Stop refreshing Google Maps to see whether the traffic has cleared. Leave work w
 
 | | **Android app** | **Web app** |
 |---|---|---|
-| Where | Google Play ([store listing notes](docs/PLAY_STORE.md)) | Any modern browser, hosted on Vercel ([`web/`](web/)) |
+| Where | Not on Play yet. Build from source | Any modern browser, hosted on Vercel ([`web/`](web/)) |
 | Runs in the background | Yes: a foreground service, revived by WorkManager | Only while the tab is open |
 | Alert | Alarm-style notification, vibration, full-screen intent | Synthesised alarm sound, vibration, system notification, full-screen overlay |
 | Code | Kotlin, in [`app/`](app/) | Plain HTML, CSS and JS with no build step, in [`web/`](web/) |
@@ -51,11 +51,8 @@ Both apps need your own key. It takes about ten minutes, and personal use normal
    | API | Android app | Web app |
    |---|---|---|
    | **Routes API**: live drive time | required | required |
-   | **Places API** (classic): destination search | required | — |
-   | **Places API (New)**: destination search | — | required |
+   | **Places API (New)**: destination search | required | required |
    | **Geocoding API**: shows your "From" address | required | optional |
-
-   The web app needs **Places API (New)**, because the classic autocomplete endpoint doesn't allow browser requests. If you use both apps, enable both Places APIs.
 
 4. **Create the key** under **APIs & Services → Credentials → Create Credentials → API key**. It starts with `AIza`.
 5. **Restrict it.** Under **API restrictions**, allow only the APIs above.

@@ -50,8 +50,6 @@ A website-restricted key won't work in the Android app, and an Android key needs
    | **Places API (New)** | destination search | required |
    | **Geocoding API** | showing your "From" address | optional |
 
-   > **Different from the Android app:** the web version needs **Places API (New)**. Google's classic Places autocomplete endpoint doesn't allow browser (CORS) requests.
-
 3. Create an API key, restrict it as described above, and paste it into the page. *Verify* makes one real request to each API and shows which ones work.
 
 Costs: one check is one Routes request (plus a Geocoding request when you've moved 250 m or more), so about 20 per hour of tracking. That's well inside Google's free monthly allowance for personal use, but check [current pricing](https://developers.google.com/maps/billing-and-pricing/pricing).
