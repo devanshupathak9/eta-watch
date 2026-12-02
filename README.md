@@ -20,7 +20,7 @@ Stop refreshing Google Maps to see whether the traffic has cleared. Leave work w
 ## Why it's different
 
 - **One alert, then it stops.** You get a single alarm when it's time to go, not a stream of notifications. The web app adds at most one quiet heads-up if the drive time only gets close.
-- **Time-boxed.** You pick how long to watch, from 15 minutes to 2 hours, and it shuts itself off when the time is up.
+- **Time-boxed.** You pick how long to watch, from 15 minutes to 2 hours on Android (up to 3 hours on the web), and it shuts itself off when the time is up.
 - **Your key, your data.** There's no backend, no account, no analytics and no ads. You bring your own Google Maps API key, and every request goes straight from your device to Google.
 - **Open source, so you can check.** The web app's Content-Security-Policy only lets the browser talk to Google's hosts, and the page lists every request it has made. [How to verify it yourself →](web/README.md#your-api-key-what-happens-to-it-and-how-to-check)
 - **Smart extras:** whether the drive time is rising or falling, the traffic delay compared with free-flow time, and, on the web, a drive-time chart and an estimate of when you'll hit your target.
