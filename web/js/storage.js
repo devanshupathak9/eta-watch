@@ -4,12 +4,16 @@
 //                     default, or localStorage if you tick "Remember".
 //   etawatch.session  the active tracking session, so a reload resumes it.
 //   etawatch.prefs    last-used threshold and duration.
+//   etawatch.recents  recent source ("Another place") and destination searches.
 //   etawatch.theme    light or dark, once chosen (theme.js reads it at load).
 
 const API_KEY = 'etawatch.apiKey';
 const SESSION = 'etawatch.session';
 const PREFS = 'etawatch.prefs';
+const RECENTS = 'etawatch.recents';
 const THEME = 'etawatch.theme';
+
+export const MAX_RECENT_PLACES = 5;
 
 function safe(fn, fallback = null) {
   try {
@@ -90,6 +94,63 @@ export const prefsStore = {
   },
 };
 
+export function normalizePlace(place) {
+  if (!place || typeof place.label !== 'string') return null;
+  const label = place.label.trim();
+  if (!label) return null;
+  const placeId = typeof place.placeId === 'string' && place.placeId.trim() ? place.placeId.trim() : null;
+  return { placeId, label };
+}
+
+function samePlace(a, b) {
+  if (a.placeId && b.placeId) return a.placeId === b.placeId;
+  return a.label.toLowerCase() === b.label.toLowerCase();
+}
+
+export function upsertRecentPlace(list, place, limit = MAX_RECENT_PLACES) {
+  const clean = normalizePlace(place);
+  if (!clean) return list.slice(0, limit);
+  return [clean, ...list.filter((item) => !samePlace(item, clean))].slice(0, limit);
+}
+
+export function removeRecentPlace(list, place) {
+  const clean = normalizePlace(place);
+  if (!clean) return list.slice();
+  return list.filter((item) => !samePlace(item, clean));
+}
+
+function sanitizeRecents(raw) {
+  const cleanList = (arr) => (Array.isArray(arr) ? arr.map(normalizePlace).filter(Boolean).slice(0, MAX_RECENT_PLACES) : []);
+  return {
+    origins: cleanList(raw?.origins),
+    destinations: cleanList(raw?.destinations),
+  };
+}
+
+export const recentsStore = {
+  load() {
+    const raw = safe(() => JSON.parse(localStorage.getItem(RECENTS)), null);
+    return sanitizeRecents(raw);
+  },
+  add(kind, place) {
+    const data = this.load();
+    if (kind !== 'origins' && kind !== 'destinations') return [];
+    data[kind] = upsertRecentPlace(data[kind], place);
+    safe(() => localStorage.setItem(RECENTS, JSON.stringify(data)));
+    return data[kind];
+  },
+  remove(kind, place) {
+    const data = this.load();
+    if (kind !== 'origins' && kind !== 'destinations') return [];
+    data[kind] = removeRecentPlace(data[kind], place);
+    safe(() => localStorage.setItem(RECENTS, JSON.stringify(data)));
+    return data[kind];
+  },
+  clear() {
+    safe(() => localStorage.removeItem(RECENTS));
+  },
+};
+
 export const themeStore = {
   save(theme) {
     safe(() => localStorage.setItem(THEME, theme));
@@ -103,5 +164,6 @@ export function wipeEverything() {
   themeStore.clear();
   keyStore.clear();
   sessionStore.clear();
+  recentsStore.clear();
   safe(() => localStorage.removeItem(PREFS));
 }

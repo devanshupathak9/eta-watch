@@ -79,16 +79,22 @@
               <span id="originCurrentText" class="muted">Location not detected yet</span>
               <button type="button" class="btn small" id="btnLocate">Detect</button>
             </div>
-            <div id="originPlaceWrap" class="combo" hidden>
-              <input id="originInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search a starting address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="originList">
-              <ul id="originList" class="suggestions" role="listbox" hidden></ul>
+            <div id="originPlaceWrap" hidden>
+              <div class="combo">
+                <input id="originInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search a starting address" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="originList">
+                <ul id="originList" class="suggestions" role="listbox" hidden></ul>
+              </div>
+              <div id="originRecents" class="recents" aria-label="Recent starting places" hidden></div>
             </div>
           </fieldset>
 
-          <div class="field combo">
+          <div class="field">
             <label class="label" for="destInput">Where are you going?</label>
-            <input id="destInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search a destination" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destList" required>
-            <ul id="destList" class="suggestions" role="listbox" hidden></ul>
+            <div class="combo">
+              <input id="destInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search a destination" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destList" required>
+              <ul id="destList" class="suggestions" role="listbox" hidden></ul>
+            </div>
+            <div id="destRecents" class="recents" aria-label="Recent destinations" hidden></div>
             <p class="powered muted">Search powered by Google</p>
           </div>
 
@@ -315,7 +321,7 @@
             <li><code>maps.googleapis.com</code>: readable address (Geocoding)</li>
           </ul>
           You can check it yourself: open DevTools → Network, or view the page source.</li>
-        <li><strong>Stored only in this browser.</strong> <span id="keyWhere"></span> Your location is never stored. It's only sent to Google to calculate the route.</li>
+        <li><strong>Stored only in this browser.</strong> <span id="keyWhere"></span> Recent source and destination searches stay in this browser so you can pick them again; your live GPS location is never stored.</li>
         <li><strong>No analytics, cookies, trackers, fonts or third-party scripts.</strong></li>
       </ul>
 

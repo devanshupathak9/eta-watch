@@ -4,7 +4,7 @@
 
 import * as google from './google.js';
 import { Tracker } from './tracker.js';
-import { keyStore, sessionStore, prefsStore, themeStore, wipeEverything } from './storage.js';
+import { keyStore, sessionStore, prefsStore, recentsStore, themeStore, wipeEverything } from './storage.js';
 import { trend, projectThresholdCrossing } from './evaluator.js';
 import { unlockAudio, startAlarm, stopAlarm, testAlarm, playChime } from './alarm.js';
 
@@ -259,6 +259,7 @@ class PlaceSearch {
   set(place) {
     this.input.value = place?.label ?? '';
     this.selected = place?.placeId ? place : null;
+    this.close();
   }
 }
 
@@ -380,6 +381,43 @@ function showSetupError(msg) {
 const destSearch = new PlaceSearch($('destInput'), $('destList'), showSetupError);
 const originSearch = new PlaceSearch($('originInput'), $('originList'), showSetupError);
 
+function renderRecentList(container, kind, items, search) {
+  if (!items.length) {
+    container.hidden = true;
+    container.replaceChildren();
+    return;
+  }
+  container.hidden = false;
+  container.replaceChildren(
+    el('span', { class: 'recents-label', text: 'Recent' }),
+    ...items.map((place) => {
+      const pick = el('button', { type: 'button', class: 'recent-pick', title: place.label, text: place.label });
+      pick.addEventListener('click', () => {
+        search.set(place);
+        showSetupError('');
+      });
+      const del = el('button', {
+        type: 'button',
+        class: 'recent-del',
+        'aria-label': `Remove ${place.label}`,
+        title: 'Remove',
+        text: '×',
+      });
+      del.addEventListener('click', () => {
+        recentsStore.remove(kind, place);
+        renderRecents();
+      });
+      return el('span', { class: 'recent-chip' }, pick, del);
+    }),
+  );
+}
+
+function renderRecents() {
+  const recents = recentsStore.load();
+  renderRecentList($('originRecents'), 'origins', recents.origins, originSearch);
+  renderRecentList($('destRecents'), 'destinations', recents.destinations, destSearch);
+}
+
 function originType() {
   return document.querySelector('input[name="originType"]:checked').value;
 }
@@ -444,6 +482,7 @@ function restorePrefs() {
 async function openSetupView({ notice } = {}) {
   updateKeyStatus();
   syncOriginUi();
+  renderRecents();
   showSetupError('');
   setNotice(notice);
   show('setup');
@@ -529,6 +568,9 @@ $('setupForm').addEventListener('submit', async (e) => {
   }
 
   prefsStore.save({ threshold: thresholdMinutes, duration: durationMinutes, originType: origin.type });
+  recentsStore.add('destinations', destination);
+  if (origin.type === 'place') recentsStore.add('origins', { placeId: origin.placeId, label: origin.label });
+  renderRecents();
   setNotice(null);
   tracker.start({ destination, origin, thresholdMinutes, durationMinutes });
 });
@@ -923,7 +965,7 @@ google.onRequestLogged(() => {
 });
 
 $('btnWipe').addEventListener('click', () => {
-  if (!confirm('Remove your API key, any active tracking session and saved settings from this browser?')) return;
+  if (!confirm('Remove your API key, any active tracking session, recent places and saved settings from this browser?')) return;
   if (tracker.active) tracker.stop('user');
   dismissAlert();
   wipeEverything();
@@ -932,7 +974,7 @@ $('btnWipe').addEventListener('click', () => {
   destSearch.set(null);
   originSearch.set(null);
   dialog.close();
-  openSetupView({ notice: { kind: 'success', text: 'Your key, tracking session and settings were removed from this browser.' } });
+  openSetupView({ notice: { kind: 'success', text: 'Your key, tracking session, recent places and settings were removed from this browser.' } });
 });
 
 // ── Boot ─────────────────────────────────────────────────────────────────────
